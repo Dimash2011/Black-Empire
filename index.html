@@ -184,9 +184,10 @@
 
 <script src="https://unpkg.com"></script>
 <script type="module">
-import * as THREE from 'https://unpkg.com';
-import * as topojson from 'https://unpkg.com';
-
+  const threeUrl = 'https://unpkg.com' + '/three@0.160.0/build/three.module.js';
+const THREE = await import(threeUrl);
+let topojson = null;
+import('https://jsdelivr.net' + '/npm/topojson-client@3.1.0/+esm').then((m) => { 
 const WEAPONS = [
   { name: 'Пистолет', dmg: 18, range: 65, color: 0xd4af37, cd: 260, melee: false },
   { name: 'AK-47', dmg: 26, range: 85, color: 0xff9d2e, cd: 120, melee: false },
