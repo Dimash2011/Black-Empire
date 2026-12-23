@@ -6,53 +6,58 @@
 <title>THE LAST DON: BLACK EMPIRE</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#080a10;color:#f5f1e6;font-family:system-ui,sans-serif}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#07090f;color:#f5f1e6;font-family:system-ui,sans-serif}
 canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
 .top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:flex-start}
-.box{pointer-events:auto;background:rgba(10,10,14,.92);border:1px solid #d4af37;border-radius:6px;padding:6px 9px}
+.box{pointer-events:auto;background:rgba(9,10,14,.93);border:1px solid #d4af37;border-radius:6px;padding:6px 9px}
 .ttl{font-family:Georgia,serif;color:#d4af37;font-size:12px;font-weight:700;letter-spacing:1px}
 .st{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:3px}
 .st b{color:#d4af37}
 .hp{width:130px;height:6px;background:#2b1414;border:1px solid #d4af37;border-radius:4px;margin-top:4px;overflow:hidden}
 #hpF{width:100%;height:100%;background:#35c46a}
 .btns{display:flex;gap:4px;flex-wrap:wrap}
-button,select{pointer-events:auto;background:#121218;color:#d4af37;border:1px solid #d4af37;border-radius:4px;padding:5px 8px;font-size:11px;font-weight:600}
+button,input,select{pointer-events:auto;background:#12131a;color:#d4af37;border:1px solid #d4af37;border-radius:4px;padding:5px 8px;font-size:11px;font-weight:600}
 button:active{background:#d4af37;color:#09090b}
-.mod{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);background:rgba(8,8,12,.97);border:1px solid #d4af37;border-radius:8px;padding:11px;display:none;pointer-events:auto;z-index:20;font-size:12px}
+#zone{align-self:center;background:rgba(8,9,13,.9);border:1px solid #d4af37;color:#d4af37;padding:4px 12px;border-radius:16px;font-size:11px;display:none}
+.mod{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,94vw);max-height:84vh;overflow:auto;background:rgba(8,9,13,.98);border:1px solid #d4af37;border-radius:8px;padding:12px;display:none;pointer-events:auto;z-index:30;font-size:12px}
 .mod h3{margin:0 0 8px;color:#d4af37;font-family:Georgia,serif;font-size:13px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(212,175,55,.22);gap:6px}
+.sub{color:#d4af37;font-size:11px;font-weight:700;margin:8px 0 4px;border-bottom:1px solid rgba(212,175,55,.35);padding-bottom:2px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(212,175,55,.18);gap:6px;flex-wrap:wrap}
 .row:last-child{border:0}
 .pad{display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
 .dp{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px;pointer-events:auto}
 .dp button{padding:0;font-size:15px}
 .rp{display:flex;gap:6px;pointer-events:auto}
-.rp button{height:44px;min-width:56px}
+.rp button{height:44px;min-width:52px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+
 <div id="hud">
   <div class="top">
     <div class="box">
-      <div class="ttl">THE LAST DON: BLACK EMPIRE</div>
+      <div class="ttl">THE LAST DON: BLACK EMPIRE <span id="vipTag"></span></div>
       <div class="st">
-        <span>HP:<b id="hpT">100</b></span>
+        <span><b id="nmT">Дон</b></span>
+        <span>HP:<b id="hpT">100</b>/100</span>
         <span>$<b id="csT">250,000</b></span>
-        <span>ЕЛ:<b id="coT">Қазақстан</b></span>
-        <span>ОҚҚ:<b id="gdT">0</b></span>
-        <span>ҚАРУ:<b id="wpT">Пистолет</b></span>
+        <span>КӨЛІК:<b id="crT">Toyota Camry</b></span>
+        <span>ҚАРУ:<b id="wpT">Кастет</b></span>
+        <span>ОҚҚ:<b id="gdT">0</b>/10</span>
       </div>
       <div class="hp"><div id="hpF"></div></div>
     </div>
     <div class="btns">
       <button id="bCar">КӨЛІК</button>
       <button id="bWep">ҚАРУ</button>
-      <button id="bMap">КАРТА</button>
-      <button id="bFam">МАФИЯ</button>
-      <button id="bDay">ТҮН</button>
+      <button id="bShop">АВТО/VIP</button>
+      <button id="bFam">ИМПЕРИЯ</button>
+      <button id="bUseTop">E</button>
     </div>
   </div>
+  <div id="zone"></div>
   <div class="pad">
     <div class="dp">
       <div></div><button data-k="w">▲</button><div></div>
@@ -65,325 +70,309 @@ button:active{background:#d4af37;color:#09090b}
   </div>
 </div>
 
+<div id="mProf" class="mod" style="display:block">
+  <h3>ОЙЫНШЫ ПРОФИЛІ</h3>
+  <div class="row"><span>Атыңыз:</span><input id="pName" value="Дон" style="flex:1" /></div>
+  <div class="row">
+    <span>Костюм:</span>
+    <select id="pSuit" style="flex:1">
+      <option value="#0b0c12">Қара классика</option>
+      <option value="#182030">Қою көк</option>
+      <option value="#28161a">Бордо</option>
+    </select>
+  </div>
+  <div class="row"><span style="font-size:11px;color:#b8b2a3">100 HP. Ғимараттар іші — қауіпсіз аймақ (зиян = 0).</span></div>
+  <div class="row"><button id="bStart" style="width:100%">ОЙЫНҒА КІРУ</button></div>
+</div>
+
+<div id="mDlg" class="mod">
+  <h3 id="dTitle">АДАМ</h3>
+  <div id="dBody"></div>
+  <div class="row"><button id="xDlg">ЖАБУ</button></div>
+</div>
+
+<div id="mShop" class="mod">
+  <h3>АВТОСАЛОН ЖӘНЕ АВТОР ДҮКЕНІ</h3>
+  <div class="sub">КӨЛІКТЕР</div>
+  <div id="carList"></div>
+  <div class="sub">АВТОР ТАУАРЛАРЫ (GOOGLE PLAY BILLING ҮЛГІСІ)</div>
+  <div id="iapList"></div>
+  <div class="row"><button id="xShop">OK</button></div>
+</div>
+
 <div id="mFam" class="mod">
-  <h3>МАФИЯ, ТАБЫС ЖӘНЕ ОҚҚАҒАР</h3>
-  <div class="row"><span>Бизнес (Деңгей <b id="bzT">1</b>)</span><button id="bCol">ЖИНАУ</button></div>
-  <div class="row"><span>Жаңа табыс көзі ($40,000)</span><button id="bUp">ДАМЫТУ</button></div>
-  <div class="row"><span>Оққағар 100 HP ($30,000)</span><button id="bGd">САТЫП АЛУ</button></div>
-  <div class="row"><span>Емделу 100 HP ($5,000)</span><button id="bHl">ЕМДЕЛУ</button></div>
-  <div class="row"><span>Жабу</span><button id="xFam">OK</button></div>
+  <h3>ИМПЕРИЯ, ОҚҚАҒАР (МАКС 10) ЖӘНЕ ОНЛАЙН</h3>
+  <div class="row"><span>Оққағар ($50,000, өлсе қайта шықпайды)</span><button id="bHire">ЖАЛДАУ</button></div>
+  <div class="row"><span>Мүлік/Зауыт табысын жинау</span><button id="bCol">ЖИНАУ</button></div>
+  <div class="row"><span>Көлікті жаныма шақыру</span><button id="bSummon">ШАҚЫРУ</button></div>
+  <div class="row"><span>Бөлме ID: <b id="myId">офлайн</b></span><input id="joinId" placeholder="Дос ID" style="width:105px"><button id="bJoin">КІРУ</button></div>
+  <div class="row"><button id="xFam">OK</button></div>
 </div>
 
-<div id="mMap" class="mod">
-  <h3>ӘЛЕМ МЕМЛЕКЕТТЕРІ</h3>
-  <div class="row"><select id="cSel" style="flex:1"></select><button id="bGo">ӨТУ</button></div>
-  <div class="row"><span>Жабу</span><button id="xMap">OK</button></div>
-</div>
-
+<script src="https://jsdelivr.net"></script>
 <script>
-const cv = document.getElementById('c');
-const ctx = cv.getContext('2d');
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
-fit();
-addEventListener('resize', fit);
+fit(); addEventListener('resize', fit);
+const $ = id => document.getElementById(id);
+const toggle = id => { const el = $(id); el.style.display = el.style.display === 'block' ? 'none' : 'block'; };
 
-const WEP = [
-  { n: 'Пистолет', d: 22, r: 210, c: '#d4af37' },
-  { n: 'AK-47', d: 30, r: 250, c: '#ff9d2e' },
-  { n: 'AWM', d: 70, r: 390, c: '#fff3b0' },
-  { n: 'Кастет', d: 45, r: 52, c: '#ffffff' }
+const CARS = [
+  { n: 'Toyota Camry', p: 30000, spd: 265, col: '#181d24', rim: '#d8dee9', own: true },
+  { n: 'Mercedes CLS 63 AMG S', p: 65000, spd: 315, col: '#0f1115', rim: '#d4af37', own: false },
+  { n: 'BMW M5 F90', p: 100000, spd: 335, col: '#0e1a2b', rim: '#e5e5e5', own: false },
+  { n: 'Lamborghini Aventador', p: 300000, spd: 405, col: '#2b1c07', rim: '#f5c542', own: false },
+  { n: 'Mercedes S-Class Maybach', p: 500000, spd: 345, col: '#07070a', rim: '#d4af37', own: false },
+  { n: 'Lamborghini Huracan', p: 500000, spd: 395, col: '#241a08', rim: '#ffd452', own: false },
+  { n: 'Rolls-Royce Ghost', p: 1000000, spd: 355, col: '#161221', rim: '#ffe28a', own: false }
 ];
-const COUNTRIES = [
-  'Қазақстан','Италия','АҚШ','Түркия','Жапония','Ұлыбритания','Франция',
-  'Германия','Испания','Қытай','Оңтүстік Корея','Бразилия','Аргентина',
-  'Мексика','Канада','Аустралия','Мысыр','Өзбекстан','Қырғызстан','Әзербайжан'
+const WEPS = [
+  { n: 'Кастет', p: 0, d: 20, r: 52, len: 6, own: true, desc: 'Жақын соққы импульсі (20 HP)' },
+  { n: 'Glock 17', p: 12000, d: 18, r: 210, len: 10, own: false, desc: '9мм оқ сызығы (18 HP)' },
+  { n: 'Desert Eagle', p: 25000, d: 32, r: 230, len: 12, own: false, desc: 'Ауыр калибр (32 HP)' },
+  { n: 'AK-47', p: 50000, d: 28, r: 270, len: 16, own: false, desc: 'Автоматты оқ ағыны (28 HP)' },
+  { n: 'AWM', p: 95000, d: 70, r: 420, len: 22, own: false, desc: 'Алыс снайпер соққысы (70 HP)' },
+  { n: 'Barrett M82', p: 140000, d: 95, r: 460, len: 24, own: false, desc: 'Ірі калибр (95 HP)' }
 ];
-const sel = document.getElementById('cSel');
-COUNTRIES.forEach((name) => {
-  const o = document.createElement('option');
-  o.value = name;
-  o.textContent = name;
-  sel.appendChild(o);
-});
+const IAP = [
+  { id: 'vip', n: 'DON VIP мәртебесі', price: '1 990 ₸', desc: 'Алтын белгі + сәнді жиек' },
+  { id: 'gold', n: 'Алтын қару скині', price: '990 ₸', desc: 'Барлық қаруға алтын түс' },
+  { id: 'pack', n: 'Старт капиталы (+$250k)', price: '1 490 ₸', desc: 'Ойын валютасы пакеті' }
+];
 
+const B = [];
+function addB(x, y, w, h, kind, label, safe, price, inc, npc) {
+  B.push({ x, y, w, h, kind, label, safe, price: price || 0, inc: inc || 0, own: kind === 'myvilla', open: 0, npc });
+}
+// 3 бас ғимарат (Дубай мұнаралары)
+addB(-240, -240, 140, 100, 'office', 'ОФИС / БРОКЕР', true, 0, 0, { role: 'broker', name: 'Брокер Арман', suit: '#141720', tie: '#d4af37', hat: null });
+addB(0, -240, 140, 100, 'gun', 'ҚАРУ ДҮКЕНІ', false, 0, 0, { role: 'gun', name: 'Қару шебері', suit: '#261a14', tie: '#d4af37', hat: null });
+addB(240, -240, 140, 100, 'bank', 'DUBAI BANK', false, 0, 0, { role: 'bank', name: 'Банкир', suit: '#13211b', tie: '#d4af37', hat: null });
+// 3 қонақ үй
+[-240, 0, 240].forEach((x, i) => addB(x, -440, 136, 94, 'hotel', 'ҚОНАҚ ҮЙ #' + (i + 1), true, 320000, 22000, { role: 'hotel', name: 'Ресепшн #' + (i + 1), suit: '#1b1626', tie: '#e6c767', hat: null }));
+// 3 бизнес-класс пәтер
+[-240, 0, 240].forEach((x, i) => addB(x, 420, 132, 92, 'apt', 'БИЗНЕС ПӘТЕР #' + (i + 1), true, 180000, 14000, { role: 'apt', name: 'Консьерж #' + (i + 1), suit: '#17202b', tie: '#d4af37', hat: null }));
+// 5 вилла (1-еуі ойыншынікі)
+addB(-460, -240, 132, 96, 'myvilla', 'МЕНІҢ ВИЛЛАМ', true, 0, 10000, { role: 'villa', name: 'Үй басқарушысы', suit: '#18181f', tie: '#d4af37', hat: null });
+[[-460, -40], [-460, 160], [460, -240], [460, -40]].forEach(([x, y], i) => addB(x, y, 132, 96, 'villa', 'ВИЛЛА #' + (i + 2), true, 450000, 32000, { role: 'broker', name: 'Брокер', suit: '#141720', tie: '#d4af37', hat: null }));
+// 5 азық-түлік дүкені
+[[-220, 40], [-60, 40], [100, 40], [260, 40], [460, 160]].forEach(([x, y], i) => addB(x, y, 108, 82, 'shop', 'ДҮКЕН #' + (i + 1), true, 60000, 7000, { role: 'shop', name: 'Сатушы #' + (i + 1), suit: '#1c3b2f', tie: '#f5f1e6', hat: null }));
+// 2 ірі супермаркет
+addB(-180, 230, 144, 92, 'super', 'СУПЕРМАРКЕТ #1', true, 160000, 16000, { role: 'shop', name: 'Бас сатушы #1', suit: '#1b3552', tie: '#ffd966', hat: null });
+addB(180, 230, 144, 92, 'super', 'СУПЕРМАРКЕТ #2', true, 160000, 16000, { role: 'shop', name: 'Бас сатушы #2', suit: '#1b3552', tie: '#ffd966', hat: null }));
+// 5 зауыт (1 мұнай, 2 құрылыс, 2 алтын)
+addB(-680, -240, 140, 96, 'factory', 'МҰНАЙ ЗАУЫТЫ', true, 380000, 40000, { role: 'factory', name: 'Мұнайшы', suit: '#11294a', tie: '#ff8c1a', hat: '#d92b2b' });
+addB(-680, -40, 140, 96, 'factory', 'ҚҰРЫЛЫС ЗАУЫТЫ #1', true, 220000, 22000, { role: 'factory', name: 'Құрылысшы #1', suit: '#3a3f47', tie: '#ffd43b', hat: '#ffd43b' });
+Используйте код с осторожностью.
+addB(-680, 160, 140, 96, 'factory', 'ҚҰРЫЛЫС ЗАУЫТЫ #2', true, 220000, 22000, { role: 'factory', name: 'Құрылысшы #2', suit: '#3a3f47', tie: '#ffd43b', hat: '#ffd43b' });
+addB(680, -140, 140, 96, 'factory', 'АЛТЫН ЗАУЫТЫ #1', true, 520000, 55000, { role: 'factory', name: 'Кенші #1', suit: '#1d3b2a', tie: '#d4af37', hat: '#f5f5f5' });
+addB(680, 80, 140, 96, 'factory', 'АЛТЫН ЗАУЫТЫ #2', true, 520000, 55000, { role: 'factory', name: 'Кенші #2', suit: '#1d3b2a', tie: '#d4af37', hat: '#f5f5f5' });
+// Түнгі клуб
+addB(460, 360, 138, 94, 'club', 'DUBAI NIGHT CLUB', false, 280000, 28000, { role: 'club', name: 'Бармен', suit: '#26142e', tie: '#ff66c4', hat: null });
 const S = {
-  hp: 100, cash: 250000, biz: 1, wi: 0, co: 'Қазақстан',
-  night: true, inCar: false,
-  x: 0, y: 0, a: -Math.PI / 2,
-  cx: -72, cy: 18, ca: 0, cs: 0,
-  guards: [], rivals: [], beams: [], blds: []
+started: false, name: 'Дон', suit: '#0b0c12', hp: 100, cash: 250000,
+vip: false, goldSkin: false, ci: 0, wi: 0, inCar: false, walk: 0,
+x: 0, y: -120, a: 0, cx: 70, cy: -120, ca: 0, cs: 0,
+guards: [], beams: [], rivals: [
+{ id: 'r1', name: 'Синдикат', x: 320, y: -120, a: Math.PI, hp: 100, cash: 45000, weps:, ally: false, cd: 0 },
+{ id: 'r2', name: 'Одақтас', x: -320, y: -120, a: 0, hp: 100, cash: 30000, weps:, ally: true, cd: 0 }
+]
 };
-
-for (let gx = -4; gx <= 4; gx++) {
-  for (let gy = -4; gy <= 4; gy++) {
-    if (gx === 0 && gy === 0) continue;
-    S.blds.push({
-      x: gx * 200 + 100,
-      y: gy * 200 + 100,
-      w: 84,
-      h: 84,
-      t: 75 + ((Math.abs(gx * 7 + gy * 13) % 5) * 28)
-    });
-  }
+function wallRects(b) {
+const t = 8, dw = 38, x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, y0 = b.y - b.h / 2, y1 = b.y + b.h / 2;
+const r = [
+{ x: x0, y: y0, w: b.w, h: t },
+{ x: x0, y: y0, w: t, h: b.h },
+{ x: x1 - t, y: y0, w: t, h: b.h },
+{ x: x0, y: y1 - t, w: (b.w - dw) / 2, h: t },
+{ x: b.x + dw / 2, y: y1 - t, w: (b.w - dw) / 2, h: t }
+];
+if (b.open < 0.7) r.push({ x: b.x - dw / 2, y: y1 - t, w: dw, h: t });
+return r;
 }
-for (let i = 0; i < 6; i++) {
-  S.rivals.push({ x: Math.cos(i * 1.05) * 220, y: Math.sin(i * 1.05) * 220, hp: 100, cd: 1.2 });
+function collide(nx, ny, pad) {
+for (const b of B) {
+if (Math.abs(nx - b.x) > b.w + 30 || Math.abs(ny - b.y) > b.h + 30) continue;
+for (const r of wallRects(b)) {
+if (nx + pad > r.x && nx - pad < r.x + r.w && ny + pad > r.y && ny - pad < r.y + r.h) return true;
 }
-
-const K = {};
-addEventListener('keydown', (e) => {
-  const k = e.key.toLowerCase();
-  K[k] = true;
-  if (e.key === ' ') fire();
-  if (k === 'e') toggleCar();
-  if (k === 'q') nextWep();
+}
+return false;
+}
+function rayBlocked(x1, y1, x2, y2) {
+const steps = Math.max(8, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
+for (let i = 1; i <= steps; i++) {
+const t = i / steps, px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
+if (collide(px, py, 1)) return { x: px, y: py, hit: true };
+}
+return { x: x2, y: y2, hit: false };
+}
+const insideOf = (x, y) => B.find(b => Math.abs(x - b.x) < b.w / 2 - 4 && Math.abs(y - b.y) < b.h / 2 - 4) || null;
+const isSafe = (x, y) => { const b = insideOf(x, y); return !!(b && b.safe); };
+function lootTarget(t) {
+let gain = t.cash || 20000;
+(t.weps || []).forEach(wi => {
+if (WEPS[wi].own) gain += Math.round(WEPS[wi].p * 0.5);
+else WEPS[wi].own = true;
 });
-addEventListener('keyup', (e) => { K[e.key.toLowerCase()] = false; });
-document.querySelectorAll('[data-k]').forEach((b) => {
-  const k = b.dataset.k;
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); K[k] = true; });
-  b.addEventListener('pointerup', (e) => { e.preventDefault(); K[k] = false; });
-  b.addEventListener('pointerleave', (e) => { e.preventDefault(); K[k] = false; });
-});
-
-const $ = (id) => document.getElementById(id);
-const toggle = (id) => {
-  const el = $(id);
-  el.style.display = el.style.display === 'block' ? 'none' : 'block';
-};
-function hud() {
-  $('hpT').textContent = Math.max(0, Math.round(S.hp));
-  $('hpF').style.width = Math.max(0, S.hp) + '%';
-  $('csT').textContent = S.cash.toLocaleString();
-  $('coT').textContent = S.co;
-  $('gdT').textContent = S.guards.length;
-  $('wpT').textContent = WEP[S.wi].n;
-  $('bzT').textContent = S.biz;
-}
-function toggleCar() {
-  if (S.inCar) {
-    S.inCar = false;
-    S.x = S.cx + 40;
-    S.y = S.cy;
-  } else if (Math.hypot(S.x - S.cx, S.y - S.cy) < 64) {
-    S.inCar = true;
-  }
-}
-function nextWep() {
-  S.wi = (S.wi + 1) % WEP.length;
-  hud();
+S.cash += gain;
+t.hp = 100;
+t.x = (Math.random() > 0.5 ? 1 : -1) * (300 + Math.random() * 120);
+t.y = -120;
+hud();
 }
 function fire() {
-  const w = WEP[S.wi];
-  const ox = S.inCar ? S.cx : S.x;
-  const oy = S.inCar ? S.cy : S.y;
-  const dx = Math.cos(S.a);
-  const dy = Math.sin(S.a);
-  S.beams.push({ x1: ox, y1: oy, x2: ox + dx * w.r, y2: oy + dy * w.r, c: w.c, t: 0.12 });
-  for (const r of S.rivals) {
-    const rx = r.x - ox;
-    const ry = r.y - oy;
-    const p = rx * dx + ry * dy;
-    if (p > 0 && p <= w.r && Math.abs(rx * -dy + ry * dx) < 22) {
-      r.hp -= w.d;
-      if (r.hp <= 0) {
-        r.hp = 100;
-        S.cash += 15000;
-        r.x = (Math.random() - 0.5) * 620;
-        r.y = (Math.random() - 0.5) * 620;
-        hud();
-      }
-      break;
-    }
-  }
+if (!S.started || S.inCar || isSafe(S.x, S.y)) return;
+const w = WEPS[S.wi], dx = Math.cos(S.a), dy = Math.sin(S.a);
+const stop = rayBlocked(S.x, S.y, S.x + dx * w.r, S.y + dy * w.r);
+S.beams.push({ x1: S.x, y1: S.y, x2: stop.x, y2: stop.y, c: S.goldSkin ? '#ffe066' : '#d4af37', t: 0.12 });
+const maxD = Math.hypot(stop.x - S.x, stop.y - S.y);
+for (const r of S.rivals) {
+if (r.ally || isSafe(r.x, r.y)) continue;
+const rx = r.x - S.x, ry = r.y - S.y, pr = rx * dx + ry * dy;
+if (pr > 0 && pr <= maxD && Math.abs(rx * -dy + ry * dx) < 20) {
+r.hp -= w.d;
+S.guards.forEach(g => g.aggro = r);
+if (r.hp <= 0) lootTarget(r);
+break;
 }
-
-$('bCar').onclick = toggleCar;
-$('bUse').onclick = toggleCar;
-$('bWep').onclick = nextWep;
-$('bFire').onclick = fire;
+}
+}
+function openDlg(b) {
+const n = b.npc;
+$('dTitle').textContent = n.name + ' — ' + b.label;
+const body = $('dBody');
+body.innerHTML = '';
+const addRow = (txt, btnTxt, fn) => {
+const r = document.createElement('div');
+r.className = 'row';
+r.innerHTML = '' + txt + '';
+if (btnTxt) { const bt = document.createElement('button'); bt.textContent = btnTxt; bt.onclick = fn; r.appendChild(bt); }
+body.appendChild(r);
+};
+if (n.role === 'shop') {
+addRow('Азық-түлік (100 HP қалпына келтіру)', '$1,500', () => {
+if (S.cash >= 1500) { S.cash -= 1500; S.hp = 100; hud(); }
+});
+} else if (n.role === 'gun') {
+WEPS.forEach((w, i) => addRow(w.n + ' — ' + w.desc, w.own ? (S.wi === i ? 'ҚОЛДА' : 'АЛУ') : '$' + w.p.toLocaleString(), () => {
+if (!w.own) { if (S.cash < w.p) return; S.cash -= w.p; w.own = true; }
+S.wi = i; hud(); openDlg(b);
+}));
+} else if (n.role === 'broker') {
+B.filter(x => (x.kind === 'villa' || x.kind === 'apt') && !x.own).forEach(x => {
+addRow(x.label + ' (+$' + x.inc.toLocaleString() + ')', '$' + x.price.toLocaleString(), () => {
+if (S.cash >= x.price) { S.cash -= x.price; x.own = true; hud(); openDlg(b); }
+});
+});
+} else if (n.role === 'hotel') {
+addRow('VIP бөлмеде демалу (100 HP)', '$3,000', () => {
+if (S.cash >= 3000) { S.cash -= 3000; S.hp = 100; hud(); }
+});
+}
+if (b.price > 0 && !b.own && n.role !== 'broker') {
+addRow('Нысанды сатып алу (+$' + b.inc.toLocaleString() + ')', '$' + b.price.toLocaleString(), () => {
+if (S.cash >= b.price) { S.cash -= b.price; b.own = true; hud(); openDlg(b); }
+});
+}
+addRow('Сәлемдесу', 'СӨЙЛЕСУ', () => {
+addRow(n.name + ': «Қош келдіңіз, ' + S.name + '! Бәрі бақылауда.»', null);
+});
+$('mDlg').style.display = 'block';
+}
+function useAction() {
+if (S.inCar) {
+S.inCar = false; S.cs = 0;
+S.x = S.cx + Math.cos(S.ca + Math.PI / 2) * 32;
+S.y = S.cy + Math.sin(S.ca + Math.PI / 2) * 32;
+hud(); return;
+}
+const nearNpc = B.find(b => Math.hypot(S.x - b.x, S.y - b.y) < 58);
+if (nearNpc) { openDlg(nearNpc); return; }
+if (Math.hypot(S.x - S.cx, S.y - S.cy) < 75) { S.inCar = true; hud(); }
+}
+function renderShop() {
+const cl = $('carList'), il = $('iapList');
+cl.innerHTML = ''; il.innerHTML = '';
+CARS.forEach((c, i) => {
+const r = document.createElement('div'), bt = document.createElement('button');
+r.className = 'row'; r.innerHTML = '' + c.n + '';
+bt.textContent = c.own ? (S.ci === i ? 'ТАҢДАЛДЫ' : 'МІНУ') : '$' + c.p.toLocaleString();
+bt.onclick = () => {
+if (!c.own) { if (S.cash < c.p) return; S.cash -= c.p; c.own = true; }
+S.ci = i; S.cx = S.x + 54; S.cy = S.y; hud(); renderShop();
+};
+r.appendChild(bt); cl.appendChild(r);
+});
+IAP.forEach(p => {
+const r = document.createElement('div'), bt = document.createElement('button');
+r.className = 'row'; r.innerHTML = '' + p.n + ' — ' + p.desc + '';
+bt.textContent = p.price;
+bt.onclick = () => {
+if (p.id === 'vip') S.vip = true;
+if (p.id === 'gold') S.goldSkin = true;
+if (p.id === 'pack') S.cash += 250000;
+hud();
+};
+r.appendChild(bt); il.appendChild(r);
+});
+}
+function hud() {
+$('nmT').textContent = S.name;
+$('vipTag').textContent = S.vip ? '[VIP]' : '';
+$('hpT').textContent = Math.max(0, Math.round(S.hp));
+$('hpF').style.width = Math.max(0, S.hp) + '%';
+$('csT').textContent = S.cash.toLocaleString();
+$('crT').textContent = CARS[S.ci].n;
+$('wpT').textContent = WEPS[S.wi].n;
+$('gdT').textContent = S.guards.length;
+$('bCar').textContent = S.inCar ? 'ТҮСУ' : 'КӨЛІК';
+}
+const peer = typeof Peer !== 'undefined' ? new Peer() : null;
+if (peer) peer.on('open', id => $('myId').textContent = id.slice(0, 10));
+$('bJoin').onclick = () => { const id = $('joinId').value.trim(); if (peer && id) peer.connect(id); };
+$('bStart').onclick = () => {
+S.name = $('pName').value.trim() || 'Дон';
+S.suit = $('pSuit').value;
+S.started = true;
+$('mProf').style.display = 'none';
+hud();
+};
+$('bCar').onclick = () => {
+if (!S.inCar && Math.hypot(S.x - S.cx, S.y - S.cy) > 120) { S.cx = S.x + 52; S.cy = S.y; }
+S.inCar = !S.inCar; hud();
+};
+$('bWep').onclick = () => {
+const owned = WEPS.map((w, i) => w.own ? i : -1).filter(i => i >= 0);
+S.wi = owned[(owned.indexOf(S.wi) + 1) % owned.length]; hud();
+};
+$('bShop').onclick = () => { renderShop(); toggle('mShop'); };
+$('xShop').onclick = () => toggle('mShop');
 $('bFam').onclick = () => toggle('mFam');
 $('xFam').onclick = () => toggle('mFam');
-$('bMap').onclick = () => toggle('mMap');
-$('xMap').onclick = () => toggle('mMap');
-$('bDay').onclick = () => { S.night = !S.night; };
-$('bCol').onclick = () => { S.cash += S.biz * 20000 + S.guards.length * 2500; hud(); };
-$('bUp').onclick = () => { if (S.cash >= 40000) { S.cash -= 40000; S.biz += 1; hud(); } };
-$('bGd').onclick = () => { if (S.cash >= 30000) { S.cash -= 30000; S.guards.push({ x: S.x + 26, y: S.y + 26, hp: 100, cd: 0 }); hud(); } };
-$('bHl').onclick = () => { if (S.cash >= 5000) { S.cash -= 5000; S.hp = 100; hud(); } };
-$('bGo').onclick = () => { S.co = sel.value; S.x = 0; S.y = 0; S.cx = -72; S.cy = 18; toggle('mMap'); hud(); };
-
-let prev = performance.now();
-function loop(now) {
-  const dt = Math.min((now - prev) / 1000, 0.05);
-  prev = now;
-
-  if (S.inCar) {
-    const ac = (K.w ? 1 : 0) - (K.s ? 1 : 0);
-    const st = (K.d ? 1 : 0) - (K.a ? 1 : 0);
-    S.cs = Math.max(-150, Math.min(290, (S.cs + ac * 270 * dt) * 0.96));
-    if (Math.abs(S.cs) > 8) S.ca += st * 2.5 * dt * Math.sign(S.cs);
-    S.cx += Math.cos(S.ca) * S.cs * dt;
-    S.cy += Math.sin(S.ca) * S.cs * dt;
-    S.x = S.cx;
-    S.y = S.cy;
-    S.a = S.ca;
-  } else {
-    const mx = (K.d ? 1 : 0) - (K.a ? 1 : 0);
-    const my = (K.s ? 1 : 0) - (K.w ? 1 : 0);
-    if (mx || my) {
-      const l = Math.hypot(mx, my);
-      S.x += (mx / l) * 170 * dt;
-      S.y += (my / l) * 170 * dt;
-      S.a = Math.atan2(my, mx);
-    }
-  }
-  S.x = Math.max(-860, Math.min(860, S.x));
-  S.y = Math.max(-860, Math.min(860, S.y));
-
-  S.guards.forEach((g, i) => {
-    g.x += (S.x + Math.cos(i * 1.5) * 44 - g.x) * 4 * dt;
-    g.y += (S.y + Math.sin(i * 1.5) * 44 - g.y) * 4 * dt;
-    g.cd -= dt;
-    if (g.cd <= 0 && S.rivals.length) {
-      const r = S.rivals[i % S.rivals.length];
-      if (Math.hypot(r.x - g.x, r.y - g.y) < 220) {
-        g.cd = 0.8;
-        r.hp -= 16;
-        S.beams.push({ x1: g.x, y1: g.y, x2: r.x, y2: r.y, c: '#35c46a', t: 0.1 });
-        if (r.hp <= 0) {
-          r.hp = 100;
-          S.cash += 15000;
-          r.x = (Math.random() - 0.5) * 620;
-          r.y = (Math.random() - 0.5) * 620;
-          hud();
-        }
-      }
-    }
-  });
-
-  S.rivals.forEach((r) => {
-    const d = Math.hypot(S.x - r.x, S.y - r.y);
-    if (d > 85 && d < 360) {
-      r.x += ((S.x - r.x) / d) * 65 * dt;
-      r.y += ((S.y - r.y) / d) * 65 * dt;
-    }
-    r.cd -= dt;
-    if (d < 210 && r.cd <= 0) {
-      r.cd = 1.7;
-      S.hp -= 5;
-      S.beams.push({ x1: r.x, y1: r.y, x2: S.x, y2: S.y, c: '#ff4d4d', t: 0.1 });
-      if (S.hp <= 0) {
-        S.hp = 100;
-        S.cash = Math.max(0, S.cash - 10000);
-        S.x = 0;
-        S.y = 0;
-      }
-      hud();
-    }
-  });
-
-  const W = cv.width;
-  const H = cv.height;
-  ctx.fillStyle = S.night ? '#0c1019' : '#2c3646';
-  ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate(W / 2 - S.x, H / 2 - S.y);
-
-  ctx.strokeStyle = '#171b24';
-  ctx.lineWidth = 48;
-  for (let i = -4; i <= 4; i++) {
-    ctx.beginPath();
-    ctx.moveTo(-900, i * 200);
-    ctx.lineTo(900, i * 200);
-    ctx.moveTo(i * 200, -900);
-    ctx.lineTo(i * 200, 900);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = 'rgba(212,175,55,.45)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([12, 10]);
-  for (let i = -4; i <= 4; i++) {
-    ctx.beginPath();
-    ctx.moveTo(-900, i * 200);
-    ctx.lineTo(900, i * 200);
-    ctx.moveTo(i * 200, -900);
-    ctx.lineTo(i * 200, 900);
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-
-  for (const b of S.blds) {
-    const sx = b.x - S.x;
-    const sy = b.y - S.y;
-    if (Math.abs(sx) > W || Math.abs(sy) > H) continue;
-    const rx = b.x + sx * (b.t / 520);
-    const ry = b.y + sy * (b.t / 520);
-    ctx.fillStyle = '#1a2334';
-    ctx.fillRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
-    ctx.fillStyle = '#101622';
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(rx - b.w / 2, ry - b.h / 2, b.w, b.h);
-    ctx.strokeRect(rx - b.w / 2, ry - b.h / 2, b.w, b.h);
-  }
-
-  ctx.save();
-  ctx.translate(S.cx, S.cy);
-  ctx.rotate(S.ca);
-  ctx.fillStyle = '#070709';
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 2;
-  ctx.fillRect(-26, -13, 52, 26);
-  ctx.strokeRect(-26, -13, 52, 26);
-  ctx.fillStyle = '#1a283b';
-  ctx.fillRect(-10, -10, 22, 20);
-  ctx.restore();
-
-  S.guards.forEach((g) => {
-    ctx.fillStyle = '#35c46a';
-    ctx.beginPath();
-    ctx.arc(g.x, g.y, 9, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  S.rivals.forEach((r) => {
-    ctx.fillStyle = '#c92a2a';
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#220c0c';
-    ctx.fillRect(r.x - 14, r.y - 20, 28, 4);
-    ctx.fillStyle = '#35c46a';
-    ctx.fillRect(r.x - 14, r.y - 20, 28 * (r.hp / 100), 4);
-  });
-
-  if (!S.inCar) {
-    ctx.fillStyle = '#0b0b0f';
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(S.x, S.y, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  S.beams = S.beams.filter((b) => {
-    b.t -= dt;
-    ctx.strokeStyle = b.c;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(b.x1, b.y1);
-    ctx.lineTo(b.x2, b.y2);
-    ctx.stroke();
-    return b.t > 0;
-  });
-
-  ctx.restore();
-  requestAnimationFrame(loop);
-}
+$('xDlg').onclick = () => $('mDlg').style.display = 'none';
+$('bUse').onclick = useAction;
+$('bUseTop').onclick = useAction;
+$('bFire').onclick = fire;
+$('bHire').onclick = () => {
+if (S.guards.length < 10 && S.cash >= 50000) {
+S.cash -= 50000;
+S.guards.push({ x: S.x - 28, y: S.y, a: 0, hp: 100, aggro: null, cd: 0 });
 hud();
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+}
+};
+$('bCol').onclick = () => {
+S.cash += B.filter(b => b.own).reduce((sum, b) => sum + b.inc, 0);
+hud();
+};
+$('bSummon').onclick = () => { S.cx = S.x + 54; S.cy = S.y; S.cs = 0; };
+const K = {};
+addEventListener('keydown', e => {
+const k = e.key.toLowerCase(); K[k] = true;
+if (e.key === ' ') fire();
+if (k === 'e') useAction();
+});
+addEventListener('keyup', e => K[e.key.toLowerCase()] = false);
+document.querySelectorAll('[data-k]').forEach(b => {
+const k = b.dataset.k;
+b.addEventListener('pointerdown', 
