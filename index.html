@@ -1,142 +1,515 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIMASH MAFIA 3D</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE LAST DON: BLACK EMPIRE</title>
+
 <style>
-body { margin:0; overflow:hidden; background:#111; }
-canvas { display:block; }
-#info {
-position:absolute; top:10px; left:10px;
-color:white; font:16px Arial;
-}
+*{box-sizing:border-box;user-select:none}
+body{margin:0;overflow:hidden;background:#101722;font-family:Arial;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;color:white;pointer-events:none}
+#info{position:absolute;top:12px;left:12px;background:#080b10dd;padding:12px;border:1px solid #a58b55;border-radius:9px;font-size:12px;line-height:1.7}
+#status{color:#9bdb9b}
+button{background:#171a20dd;color:white;border:1px solid #b69a60;border-radius:12px;font-weight:bold;touch-action:none}
+#pause{position:absolute;right:12px;top:12px;padding:12px;pointer-events:auto}
+#look{position:absolute;right:0;top:90px;width:55%;height:50%;pointer-events:auto}
+#joy{position:absolute;bottom:24px;left:22px;width:125px;height:125px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff88;pointer-events:auto}
+#stick{position:absolute;left:34px;top:34px;width:53px;height:53px;border-radius:50%;background:#b69a60;border:2px solid white;pointer-events:none}
+#actions{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.action{width:78px;height:49px;font-size:11px}
+#speedPanel{position:absolute;right:14px;bottom:240px;background:#000b;border:1px solid #a58b55;padding:9px 15px;border-radius:10px;text-align:center}
+#speed{font-size:27px;font-weight:bold}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#05080deF;color:white;text-align:center}
+.menuBox{width:90%;max-width:420px;padding:25px;background:#141820;border:1px solid #a58b55;border-radius:15px}
+h1{color:#c5aa72}
+.menuBox p{color:#bbb;font-size:13px;line-height:1.6}
+.menuButton{padding:14px 25px;margin:7px;background:#806b45}
+.hidden{display:none!important}
+#error{position:fixed;inset:0;z-index:30;background:#101722;color:white;padding:25px;display:none;overflow:auto}
+@media(max-width:600px){#joy{width:120px;height:120px}#stick{left:32px;top:32px}}
 </style>
 </head>
+
 <body>
-<div id="info">DIMASH MAFIA 3D | WASD - қозғалу</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js">
-</script>
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x171c27);
 
-const camera = new THREE.PerspectiveCamera(
-75, innerWidth/innerHeight, 0.1, 1000
-);
+<div id="hud">
+ <div id="info">
+  <b>THE LAST DON</b><br>
+  BLACK EMPIRE 4.0<br>
+  STATUS: <span id="status">ON FOOT</span><br>
+  LEFT: MOVEMENT<br>
+  RIGHT: CAMERA
+ </div>
+ <button id="pause">Ⅱ PAUSE</button>
+ <div id="look"></div>
+ <div id="joy"><div id="stick"></div></div>
+ <div id="speedPanel"><div id="speed">0</div><small>KM/H</small></div>
+ <div id="actions">
+  <button class="action" id="enter">ENTER</button>
+  <button class="action" id="run">RUN</button>
+  <button class="action" id="jump">JUMP</button>
+  <button class="action hidden" id="brake">BRAKE</button>
+ </div>
+</div>
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+<div id="menu">
+ <div class="menuBox">
+  <h1>THE LAST DON</h1>
+  <h3>BLACK EMPIRE</h3>
+  <p>Explore the city. Drive your luxury car.<br>Welcome to your empire.</p>
+  <button class="menuButton" id="start">START GAME</button>
+  <button class="menuButton hidden" id="resume">RESUME</button>
+  <p>OPEN WORLD • MOBILE EDITION</p>
+ </div>
+</div>
+
+<div id="error">
+ <h2>GAME ERROR</h2>
+ <p id="errorText"></p>
+ <p>Check your internet connection and reload the page.</p>
+</div>
+
+<script>
+function loadThree(urls,index=0){
+ if(index>=urls.length){
+  document.getElementById("error").style.display="block";
+  document.getElementById("errorText").textContent="Three.js could not load. Check internet connection.";
+  return;
+ }
+ const s=document.createElement("script");
+ s.src=urls[index];
+ s.onload=()=>{try{initGame()}catch(e){showError(e)}};
+ s.onerror=()=>loadThree(urls,index+1);
+ document.head.appendChild(s);
+}
+
+function showError(e){
+ document.getElementById("error").style.display="block";
+ document.getElementById("errorText").textContent=String(e);
+}
+
+loadThree([
+ "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+ "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+]);
+
+function initGame(){
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x182331);
+scene.fog=new THREE.Fog(0x182331,60,230);
+
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
+
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
+}catch(e){
+ showError("WebGL is not supported or is disabled in this browser.");
+ return;
+}
 renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
+scene.add(new THREE.HemisphereLight(0xb9d6ff,0x45403a,1.6));
 
-const light = new THREE.DirectionalLight(0xffffff,2);
-light.position.set(5,10,5);
-scene.add(light);
+const sun=new THREE.DirectionalLight(0xffe2b0,1.6);
+sun.position.set(-30,60,30);
+scene.add(sun);
 
-const ground = new THREE.Mesh(
-new THREE.PlaneGeometry(200,200),
-new THREE.MeshStandardMaterial({color:0x30343b})
+// WORLD
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(600,600),
+ new THREE.MeshLambertMaterial({color:0x343b40})
 );
 ground.rotation.x=-Math.PI/2;
+ground.position.y=-.12;
 scene.add(ground);
 
-// Жол
-const road = new THREE.Mesh(
-new THREE.BoxGeometry(12,0.05,200),
-new THREE.MeshStandardMaterial({color:0x111111})
-);
-road.position.y=0.04;
-scene.add(road);
-
-// Ғимараттар
-for(let i=0;i<16;i++){
-const h=5+Math.random()*12;
-const b=new THREE.Mesh(
-new THREE.BoxGeometry(5,h,5),
-new THREE.MeshStandardMaterial({color:0x343b48})
-);
-b.position.set(i%2===0?-12:12,h/2,-i*10);
-scene.add(b);
+function box(w,h,d,color,x,y,z){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshLambertMaterial({color})
+ );
+ m.position.set(x,y,z);
+ scene.add(m);
+ return m;
 }
 
-// Кейіпкер
+// Road
+box(14,.12,500,0x151719,0,0,-100);
+
+for(let z=120;z>-350;z-=12){
+ box(.15,.025,4,0xd5c9a5,0,.08,z);
+}
+
+// Buildings
+for(let i=0;i<34;i++){
+ const z=110-i*12;
+ for(const side of [-1,1]){
+  const h=12+Math.random()*24;
+  const w=8+Math.random()*4;
+  const d=8;
+  const x=side*(13+w/2);
+
+  box(w,h,d,
+   [0x333d4b,0x45434a,0x30343b][i%3],
+   x,h/2,z
+  );
+
+  for(let yy=3;yy<h-1;yy+=3){
+   for(let xx=-w/2+1;xx<w/2-0.5;xx+=2){
+    box(.85,1.2,.06,0x9db9ca,x+xx,yy,z+d/2+.05);
+   }
+  }
+ }
+}
+
+// Street lights
+for(let z=100;z>-300;z-=18){
+ for(const side of [-1,1]){
+  box(.18,5,.18,0x25282b,side*8,2.5,z);
+  box(1,.12,.3,0xb7a477,side*8,5,z);
+ }
+}
+
+// PLAYER
+
 const player=new THREE.Group();
-const body=new THREE.Mesh(
-new THREE.BoxGeometry(0.8,1.3,0.5),
-new THREE.MeshStandardMaterial({color:0x111111})
-);
-body.position.y=1;
-player.add(body);
 
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(0.35,16,16),
-new THREE.MeshStandardMaterial({color:0xd5a078})
-);
-head.position.y=1.9;
+const dark=new THREE.MeshStandardMaterial({color:0x151515});
+const skin=new THREE.MeshStandardMaterial({color:0xb88c70});
+
+function part(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ parent.add(m);
+ return m;
+}
+
+part(player,.85,1.2,.48,dark,0,1.25,0);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),skin);
+head.position.y=2.05;
 player.add(head);
-scene.add(player);
 
-// Қара Maybach стиліндегі көлік
+const legs=[];
+for(const x of [-.23,.23]){
+ const leg=part(player,.25,.75,.3,dark,x,.38,0);
+ legs.push(leg);
+}
+
+scene.add(player);
+player.position.set(0,0,7);
+
+// MAYBACH STYLE CAR
+
 const car=new THREE.Group();
 
-const base=new THREE.Mesh(
-new THREE.BoxGeometry(2.5,0.7,5),
-new THREE.MeshStandardMaterial({color:0x050505,metalness:0.8,roughness:0.2})
-);
-base.position.y=0.7;
-car.add(base);
+const paint=new THREE.MeshStandardMaterial({
+ color:0x080a0d,metalness:.85,roughness:.19
+});
+const glass=new THREE.MeshStandardMaterial({
+ color:0x18242d,metalness:.5,roughness:.15
+});
+const chrome=new THREE.MeshStandardMaterial({
+ color:0xaaaaaa,metalness:.9,roughness:.2
+});
 
-const top=new THREE.Mesh(
-new THREE.BoxGeometry(2,0.8,2.5),
-new THREE.MeshStandardMaterial({color:0x151515,metalness:0.7})
-);
-top.position.set(0,1.4,-0.3);
-car.add(top);
+part(car,2.35,.65,5,paint,0,.85,0);
+part(car,1.95,.8,2.5,glass,0,1.55,-.3);
+part(car,2.15,.08,2.9,paint,0,1.99,-.3);
 
-for(let x of [-1.2,1.2]){
-for(let z of [-1.6,1.6]){
-const wheel=new THREE.Mesh(
-new THREE.CylinderGeometry(0.45,0.45,0.3,20),
-new THREE.MeshStandardMaterial({color:0x080808})
-);
-wheel.rotation.z=Math.PI/2;
-wheel.position.set(x,0.5,z);
-car.add(wheel);
+// Front grille
+part(car,.9,.4,.07,chrome,0,.85,-2.52);
+
+// Lights
+const lamp=new THREE.MeshBasicMaterial({color:0xe8e8df});
+part(car,.75,.15,.08,lamp,-.65,1.1,-2.55);
+part(car,.75,.15,.08,lamp,.65,1.1,-2.55);
+
+// Wheels
+const wheels=[];
+for(const x of [-1.2,1.2]){
+ for(const z of [-1.65,1.65]){
+  const wheel=new THREE.Mesh(
+   new THREE.CylinderGeometry(.43,.43,.28,20),
+   new THREE.MeshStandardMaterial({color:0x090909,roughness:.8})
+  );
+  wheel.rotation.z=Math.PI/2;
+  wheel.position.set(x,.48,z);
+  car.add(wheel);
+  wheels.push(wheel);
+ }
 }
-}
-car.position.set(4,0,0);
+
+car.position.set(4,0,7);
 scene.add(car);
 
-camera.position.set(0,5,9);
-camera.lookAt(0,0,0);
+// STATE
+
+let started=false,paused=true,inCar=false;
+let yaw=0,pitch=.2;
+let speed=0,jumping=false,vertical=0,walk=0;
+
+const input={x:0,y:0,run:false,brake:false};
+
+// JOYSTICK
+
+const joy=document.getElementById("joy");
+const stick=document.getElementById("stick");
+let joyId=null;
+
+function moveJoy(e){
+ const r=joy.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ const max=r.width*.34;
+ const len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max;}
+ input.x=dx/max;
+ input.y=dy/max;
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
+}
+
+joy.addEventListener("pointerdown",e=>{
+ if(joyId!==null)return;
+ e.preventDefault();
+ joyId=e.pointerId;
+ joy.setPointerCapture(e.pointerId);
+ moveJoy(e);
+});
+joy.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyId)moveJoy(e);
+});
+
+function stopJoy(e){
+ if(e.pointerId!==joyId)return;
+ joyId=null;input.x=0;input.y=0;
+ stick.style.transform="translate(0,0)";
+}
+joy.addEventListener("pointerup",stopJoy);
+joy.addEventListener("pointercancel",stopJoy);
+
+// CAMERA TOUCH
+
+const look=document.getElementById("look");
+let lookId=null,lx=0,ly=0;
+
+look.addEventListener("pointerdown",e=>{
+ if(lookId!==null)return;
+ lookId=e.pointerId;
+ look.setPointerCapture(e.pointerId);
+ lx=e.clientX;ly=e.clientY;
+});
+look.addEventListener("pointermove",e=>{
+ if(e.pointerId!==lookId)return;
+ yaw-=(e.clientX-lx)*.006;
+ pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.004,-.2,.8);
+ lx=e.clientX;ly=e.clientY;
+});
+function stopLook(e){if(e.pointerId===lookId)lookId=null;}
+look.addEventListener("pointerup",stopLook);
+look.addEventListener("pointercancel",stopLook);
+
+// BUTTONS
+
+function hold(id,down,up){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();down();
+  el.setPointerCapture(e.pointerId);
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
+  el.addEventListener(ev,up)
+ );
+}
+
+hold("run",()=>input.run=true,()=>input.run=false);
+hold("brake",()=>input.brake=true,()=>input.brake=false);
+
+document.getElementById("jump").onclick=()=>{
+ if(started&&!paused&&!inCar&&!jumping){
+  jumping=true;vertical=.18;
+ }
+};
+
+// KEYBOARD
 
 const keys={};
-onkeydown=e=>keys[e.key.toLowerCase()]=true;
-onkeyup=e=>keys[e.key.toLowerCase()]=false;
+document.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==="e")toggleCar();
+ if(e.code==="Space"&&!e.repeat){
+  e.preventDefault();
+  if(started&&!paused&&!inCar&&!jumping){
+   jumping=true;vertical=.18;
+  }
+ }
+});
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+// ENTER / EXIT CAR
+
+function toggleCar(){
+ if(!started||paused)return;
+
+ if(!inCar&&player.position.distanceTo(car.position)<5){
+  inCar=true;
+  player.visible=false;
+  document.getElementById("run").classList.add("hidden");
+  document.getElementById("jump").classList.add("hidden");
+  document.getElementById("brake").classList.remove("hidden");
+ }else if(inCar){
+  inCar=false;
+  player.visible=true;
+  player.position.copy(car.position);
+  player.position.x+=3;
+  player.position.y=0;
+  document.getElementById("run").classList.remove("hidden");
+  document.getElementById("jump").classList.remove("hidden");
+  document.getElementById("brake").classList.add("hidden");
+ }
+
+ document.getElementById("status").textContent=inCar?"DRIVING":"ON FOOT";
+ document.getElementById("enter").textContent=inCar?"EXIT":"ENTER";
+}
+
+document.getElementById("enter").onclick=toggleCar;
+
+// PLAYER MOVEMENT
+
+function updatePlayer(){
+ let x=input.x,y=input.y;
+ if(keys.a)x--;
+ if(keys.d)x++;
+ if(keys.w)y--;
+ if(keys.s)y++;
+
+ const len=Math.hypot(x,y);
+ if(len>1){x/=len;y/=len;}
+
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+ const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+
+ const mx=rx*x-fx*y;
+ const mz=rz*x-fz*y;
+
+ if(Math.hypot(mx,mz)>.05){
+  const v=input.run||keys.shiftKey?.17:.09;
+  player.position.x+=mx*v;
+  player.position.z+=mz*v;
+  player.rotation.y=Math.atan2(mx,-mz);
+  walk+=.2;
+  legs[0].rotation.x=Math.sin(walk)*.5;
+  legs[1].rotation.x=-Math.sin(walk)*.5;
+ }else{
+  legs.forEach(l=>l.rotation.x=0);
+ }
+
+ if(jumping){
+  player.position.y+=vertical;
+  vertical-=.008;
+  if(player.position.y<=0){
+   player.position.y=0;
+   jumping=false;
+  }
+ }
+}
+
+// CAR MOVEMENT
+
+function updateCar(){
+ const gas=input.y<-.2||keys.w;
+ const brake=input.brake||input.y>.2||keys.s;
+
+ if(gas)speed+=.004;
+ if(brake)speed-=.008;
+
+ speed*=.985;
+ speed=THREE.MathUtils.clamp(speed,-.3,.65);
+
+ if(Math.abs(speed)>.005){
+  const direction=Math.sign(speed);
+  if(input.x<-.2||keys.a)car.rotation.y+=.025*direction;
+  if(input.x>.2||keys.d)car.rotation.y-=.025*direction;
+
+  car.position.x-=Math.sin(car.rotation.y)*speed;
+  car.position.z-=Math.cos(car.rotation.y)*speed;
+
+  wheels.forEach(w=>w.rotation.x+=speed*2);
+ }
+
+ document.getElementById("speed").textContent=Math.round(Math.abs(speed)*180);
+}
+
+// CAMERA
+
+function updateCamera(){
+ const target=inCar?car:player;
+ const distance=inCar?12:8;
+ const height=inCar?3.5:4.5;
+
+ const desired=new THREE.Vector3(
+  target.position.x+Math.sin(yaw)*distance*Math.cos(pitch),
+  target.position.y+height+Math.sin(pitch)*distance,
+  target.position.z+Math.cos(yaw)*distance*Math.cos(pitch)
+ );
+
+ camera.position.lerp(desired,.13);
+ camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);
+}
+
+// MENU
+
+const menu=document.getElementById("menu");
+
+document.getElementById("start").onclick=()=>{
+ started=true;paused=false;
+ menu.classList.add("hidden");
+};
+document.getElementById("pause").onclick=()=>{
+ if(!started)return;
+ paused=true;menu.classList.remove("hidden");
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("resume").classList.remove("hidden");
+};
+document.getElementById("resume").onclick=()=>{
+ paused=false;menu.classList.add("hidden");
+};
+
+// INITIAL CAMERA
+
+updateCamera();
+
+// LOOP
 
 function animate(){
-requestAnimationFrame(animate);
+ requestAnimationFrame(animate);
 
-if(keys.w||keys.arrowup) player.position.z-=0.12;
-if(keys.s||keys.arrowdown) player.position.z+=0.12;
-if(keys.a||keys.arrowleft) player.position.x-=0.12;
-if(keys.d||keys.arrowright) player.position.x+=0.12;
+ if(started&&!paused){
+  if(inCar)updateCar();
+  else updatePlayer();
+  updateCamera();
+ }
 
-camera.position.x=player.position.x;
-camera.position.z=player.position.z+9;
-camera.position.y=5;
-camera.lookAt(player.position);
-
-renderer.render(scene,camera);
+ renderer.render(scene,camera);
 }
 animate();
 
-onresize=()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-};
+// RESIZE
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+}
 </script>
 </body>
 </html>
