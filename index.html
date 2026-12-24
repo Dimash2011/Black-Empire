@@ -215,9 +215,9 @@ function upd(dt){
     }
   }
   for(let i=S.sp.length-1;i>=0;i--){const s=S.sp[i];s.x+=s.vx*dt;s.y+=s.vy*dt;if(--s.t<=0)S.sp.splice(i,1)}
-  document.getElementById("info").textContent=${S.name} • ${S.inB?S.inB.t:"Қала"} • ${P.car?"Көлік":"Жаяу"};
+  document.getElementById("info").textContent=S.name+" • "+(S.inB?S.inB.t:"Қала")+" • "+(P.car?"Көлік":"Жаяу");
 const tp=document.getElementById("tip"),db=B.find(nearDoor);
-const msg=S.inB?"[E] Шығу":P.car?"[E] Түсу":db?[E] Кіру: ${db.t}:Math.hypot(P.x-CAR.x,P.y-CAR.y)<72?"[E] Көлікке отыру":"";
+const msg=S.inB?"[E] Шығу":P.car?"[E] Түсу":db?"[E] Кіру: "+db.t:Math.hypot(P.x-CAR.x,P.y-CAR.y)<72?"[E] Көлікке отыру":"";
 tp.style.display=msg?"block":"none";tp.textContent=msg;
 }
 function human(x,y,a,suit,tie,wi,wp,lbl){
