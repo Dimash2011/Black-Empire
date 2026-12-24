@@ -1,378 +1,275 @@
 <!DOCTYPE html>
 <html lang="kk">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>THE LAST DON: BLACK EMPIRE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BLACK EMPIRE</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#07090f;color:#f5f1e6;font-family:system-ui,sans-serif}
-canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:flex-start}
-.box{pointer-events:auto;background:rgba(9,10,14,.93);border:1px solid #d4af37;border-radius:6px;padding:6px 9px}
-.ttl{font-family:Georgia,serif;color:#d4af37;font-size:12px;font-weight:700;letter-spacing:1px}
-.st{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:3px}
-.st b{color:#d4af37}
-.hp{width:130px;height:6px;background:#2b1414;border:1px solid #d4af37;border-radius:4px;margin-top:4px;overflow:hidden}
-#hpF{width:100%;height:100%;background:#35c46a}
-.btns{display:flex;gap:4px;flex-wrap:wrap}
-button,input,select{pointer-events:auto;background:#12131a;color:#d4af37;border:1px solid #d4af37;border-radius:4px;padding:5px 8px;font-size:11px;font-weight:600}
-button:active{background:#d4af37;color:#09090b}
-#zone{align-self:center;background:rgba(8,9,13,.9);border:1px solid #d4af37;color:#d4af37;padding:4px 12px;border-radius:16px;font-size:11px;display:none}
-.mod{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,94vw);max-height:84vh;overflow:auto;background:rgba(8,9,13,.98);border:1px solid #d4af37;border-radius:8px;padding:12px;display:none;pointer-events:auto;z-index:30;font-size:12px}
-.mod h3{margin:0 0 8px;color:#d4af37;font-family:Georgia,serif;font-size:13px}
-.sub{color:#d4af37;font-size:11px;font-weight:700;margin:8px 0 4px;border-bottom:1px solid rgba(212,175,55,.35);padding-bottom:2px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(212,175,55,.18);gap:6px;flex-wrap:wrap}
-.row:last-child{border:0}
-.pad{display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.dp{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px;pointer-events:auto}
-.dp button{padding:0;font-size:15px}
-.rp{display:flex;gap:6px;pointer-events:auto}
-.rp button{height:44px;min-width:52px}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#09090d;color:#f3cf65;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#prof{position:fixed;inset:0;background:rgba(8,8,12,.96);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.box{width:100%;max-width:400px;background:#13131b;border:1.5px solid #d4af37;border-radius:14px;padding:16px}
+h2{text-align:center;letter-spacing:3px;margin-bottom:10px}
+input{width:100%;padding:8px;border-radius:8px;border:1px solid #4a3f21;background:#09090d;color:#fff;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+button{padding:8px;border-radius:8px;border:1px solid #4a3f21;background:#1a1a24;color:#eee;font-weight:700;font-size:12px;cursor:pointer}
+button.on{background:#d4af37;color:#09090d;border-color:#f3cf65}
+#go{width:100%;padding:11px;background:#f3cf65;color:#09090d;font-size:14px;font-weight:900}
+#hud{position:fixed;top:8px;left:8px;right:8px;display:none;justify-content:space-between;gap:6px;flex-wrap:wrap;z-index:10;pointer-events:none}
+.bar{pointer-events:auto;display:flex;gap:4px;flex-wrap:wrap;background:rgba(10,10,16,.88);border:1px solid #d4af37;border-radius:8px;padding:4px}
+#wbar{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);display:none;z-index:10}
+#tip{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);background:#111;border:1px solid #f3cf65;padding:5px 10px;border-radius:7px;font-size:12px;display:none;z-index:10}
+#mob{position:fixed;bottom:52px;left:8px;right:8px;display:none;justify-content:space-between;z-index:10}
+@media(max-width:820px){#mob.show{display:flex}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
+<div id="prof">
+  <div class="box">
+    <h2>BLACK EMPIRE</h2>
+    <input id="nm" value="Дон Арман" maxlength="18" placeholder="Есім">
+    <div class="g" id="pm">
+      <button type="button" class="on" data-m="solo">Жалғыз</button>
+      <button type="button" data-m="friend">Доспен (2P)</button>
+      <button type="button" data-m="online">Басқалармен</button>
+    </div>
+    <div class="g" id="pw"></div>
+    <button type="button" id="go">ОЙЫНДЫ БАСТАУ</button>
+  </div>
+</div>
+
 <div id="hud">
-  <div class="top">
-    <div class="box">
-      <div class="ttl">THE LAST DON: BLACK EMPIRE <span id="vipTag"></span></div>
-      <div class="st">
-        <span><b id="nmT">Дон</b></span>
-        <span>HP:<b id="hpT">100</b>/100</span>
-        <span>$<b id="csT">250,000</b></span>
-        <span>КӨЛІК:<b id="crT">Toyota Camry</b></span>
-        <span>ҚАРУ:<b id="wpT">Кастет</b></span>
-        <span>ОҚҚ:<b id="gdT">0</b>/10</span>
-      </div>
-      <div class="hp"><div id="hpF"></div></div>
-    </div>
-    <div class="btns">
-      <button id="bCar">КӨЛІК</button>
-      <button id="bWep">ҚАРУ</button>
-      <button id="bShop">АВТО/VIP</button>
-      <button id="bFam">ИМПЕРИЯ</button>
-      <button id="bUseTop">E</button>
-    </div>
+  <div class="bar"><span id="info" style="padding:4px 6px;font-size:12px"></span></div>
+  <div class="bar" id="hm">
+    <button type="button" class="on" data-m="solo">Жалғыз</button>
+    <button type="button" data-m="friend">Доспен</button>
+    <button type="button" data-m="online">Басқалармен</button>
+    <button type="button" id="reprof">Профиль</button>
   </div>
-  <div id="zone"></div>
-  <div class="pad">
-    <div class="dp">
-      <div></div><button data-k="w">▲</button><div></div>
-      <button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button>
-    </div>
-    <div class="rp">
-      <button id="bFire">АТУ</button>
-      <button id="bUse">E</button>
-    </div>
+</div>
+<div id="tip"></div>
+<div class="bar" id="wbar"></div>
+<div id="mob">
+  <div class="bar">
+    <button type="button" data-k="KeyA">◄</button><button type="button" data-k="KeyW">▲</button><button type="button" data-k="KeyS">▼</button><button type="button" data-k="KeyD">►</button>
+  </div>
+  <div class="bar">
+    <button type="button" id="mfire">АТУ</button><button type="button" id="mact">КІРУ/КӨЛІК</button>
   </div>
 </div>
 
-<div id="mProf" class="mod" style="display:block">
-  <h3>ОЙЫНШЫ ПРОФИЛІ</h3>
-  <div class="row"><span>Атыңыз:</span><input id="pName" value="Дон" style="flex:1" /></div>
-  <div class="row">
-    <span>Костюм:</span>
-    <select id="pSuit" style="flex:1">
-      <option value="#0b0c12">Қара классика</option>
-      <option value="#182030">Қою көк</option>
-      <option value="#28161a">Бордо</option>
-    </select>
-  </div>
-  <div class="row"><span style="font-size:11px;color:#b8b2a3">100 HP. Ғимараттар іші — қауіпсіз аймақ (зиян = 0).</span></div>
-  <div class="row"><button id="bStart" style="width:100%">ОЙЫНҒА КІРУ</button></div>
-</div>
-
-<div id="mDlg" class="mod">
-  <h3 id="dTitle">АДАМ</h3>
-  <div id="dBody"></div>
-  <div class="row"><button id="xDlg">ЖАБУ</button></div>
-</div>
-
-<div id="mShop" class="mod">
-  <h3>АВТОСАЛОН ЖӘНЕ АВТОР ДҮКЕНІ</h3>
-  <div class="sub">КӨЛІКТЕР</div>
-  <div id="carList"></div>
-  <div class="sub">АВТОР ТАУАРЛАРЫ (GOOGLE PLAY BILLING ҮЛГІСІ)</div>
-  <div id="iapList"></div>
-  <div class="row"><button id="xShop">OK</button></div>
-</div>
-
-<div id="mFam" class="mod">
-  <h3>ИМПЕРИЯ, ОҚҚАҒАР (МАКС 10) ЖӘНЕ ОНЛАЙН</h3>
-  <div class="row"><span>Оққағар ($50,000, өлсе қайта шықпайды)</span><button id="bHire">ЖАЛДАУ</button></div>
-  <div class="row"><span>Мүлік/Зауыт табысын жинау</span><button id="bCol">ЖИНАУ</button></div>
-  <div class="row"><span>Көлікті жаныма шақыру</span><button id="bSummon">ШАҚЫРУ</button></div>
-  <div class="row"><span>Бөлме ID: <b id="myId">офлайн</b></span><input id="joinId" placeholder="Дос ID" style="width:105px"><button id="bJoin">КІРУ</button></div>
-  <div class="row"><button id="xFam">OK</button></div>
-</div>
-
-<script src="https://jsdelivr.net"></script>
 <script>
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
-fit(); addEventListener('resize', fit);
-const $ = id => document.getElementById(id);
-const toggle = id => { const el = $(id); el.style.display = el.style.display === 'block' ? 'none' : 'block'; };
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+const rs=()=>{c.width=innerWidth;c.height=innerHeight};rs();onresize=rs;
 
-const CARS = [
-  { n: 'Toyota Camry', p: 30000, spd: 265, col: '#181d24', rim: '#d8dee9', own: true },
-  { n: 'Mercedes CLS 63 AMG S', p: 65000, spd: 315, col: '#0f1115', rim: '#d4af37', own: false },
-  { n: 'BMW M5 F90', p: 100000, spd: 335, col: '#0e1a2b', rim: '#e5e5e5', own: false },
-  { n: 'Lamborghini Aventador', p: 300000, spd: 405, col: '#2b1c07', rim: '#f5c542', own: false },
-  { n: 'Mercedes S-Class Maybach', p: 500000, spd: 345, col: '#07070a', rim: '#d4af37', own: false },
-  { n: 'Lamborghini Huracan', p: 500000, spd: 395, col: '#241a08', rim: '#ffd452', own: false },
-  { n: 'Rolls-Royce Ghost', p: 1000000, spd: 355, col: '#161221', rim: '#ffe28a', own: false }
-];
-const WEPS = [
-  { n: 'Кастет', p: 0, d: 20, r: 52, len: 6, own: true, desc: 'Жақын соққы импульсі (20 HP)' },
-  { n: 'Glock 17', p: 12000, d: 18, r: 210, len: 10, own: false, desc: '9мм оқ сызығы (18 HP)' },
-  { n: 'Desert Eagle', p: 25000, d: 32, r: 230, len: 12, own: false, desc: 'Ауыр калибр (32 HP)' },
-  { n: 'AK-47', p: 50000, d: 28, r: 270, len: 16, own: false, desc: 'Автоматты оқ ағыны (28 HP)' },
-  { n: 'AWM', p: 95000, d: 70, r: 420, len: 22, own: false, desc: 'Алыс снайпер соққысы (70 HP)' },
-  { n: 'Barrett M82', p: 140000, d: 95, r: 460, len: 24, own: false, desc: 'Ірі калибр (95 HP)' }
-];
-const IAP = [
-  { id: 'vip', n: 'DON VIP мәртебесі', price: '1 990 ₸', desc: 'Алтын белгі + сәнді жиек' },
-  { id: 'gold', n: 'Алтын қару скині', price: '990 ₸', desc: 'Барлық қаруға алтын түс' },
-  { id: 'pack', n: 'Старт капиталы (+$250k)', price: '1 490 ₸', desc: 'Ойын валютасы пакеті' }
+const W=[
+  {n:"Тапанша",l:18,w:3.5,r:240,s:800,p:1,sp:.03,col:"#d8dee6"},
+  {n:"Дробовик",l:24,w:5,r:600,s:660,p:6,sp:.26,col:"#7d5a3b"},
+  {n:"Автомат",l:28,w:4.5,r:105,s:880,p:1,sp:.05,col:"#2f353d"},
+  {n:"Снайпер",l:36,w:4,r:800,s:1200,p:1,sp:.004,col:"#1e2329"},
+  {n:"Пышақ",l:14,w:3,r:260,s:0,p:0,sp:0,col:"#eef3f8"},
+  {n:"Гранатомет",l:32,w:7,r:1050,s:470,p:1,sp:.02,col:"#3e523a"}
 ];
 
-const B = [];
-function addB(x, y, w, h, kind, label, safe, price, inc, npc) {
-  B.push({ x, y, w, h, kind, label, safe, price: price || 0, inc: inc || 0, own: kind === 'myvilla', open: 0, npc });
-}
-// 3 бас ғимарат (Дубай мұнаралары)
-addB(-240, -240, 140, 100, 'office', 'ОФИС / БРОКЕР', true, 0, 0, { role: 'broker', name: 'Брокер Арман', suit: '#141720', tie: '#d4af37', hat: null });
-addB(0, -240, 140, 100, 'gun', 'ҚАРУ ДҮКЕНІ', false, 0, 0, { role: 'gun', name: 'Қару шебері', suit: '#261a14', tie: '#d4af37', hat: null });
-addB(240, -240, 140, 100, 'bank', 'DUBAI BANK', false, 0, 0, { role: 'bank', name: 'Банкир', suit: '#13211b', tie: '#d4af37', hat: null });
-// 3 қонақ үй
-[-240, 0, 240].forEach((x, i) => addB(x, -440, 136, 94, 'hotel', 'ҚОНАҚ ҮЙ #' + (i + 1), true, 320000, 22000, { role: 'hotel', name: 'Ресепшн #' + (i + 1), suit: '#1b1626', tie: '#e6c767', hat: null }));
-// 3 бизнес-класс пәтер
-[-240, 0, 240].forEach((x, i) => addB(x, 420, 132, 92, 'apt', 'БИЗНЕС ПӘТЕР #' + (i + 1), true, 180000, 14000, { role: 'apt', name: 'Консьерж #' + (i + 1), suit: '#17202b', tie: '#d4af37', hat: null }));
-// 5 вилла (1-еуі ойыншынікі)
-addB(-460, -240, 132, 96, 'myvilla', 'МЕНІҢ ВИЛЛАМ', true, 0, 10000, { role: 'villa', name: 'Үй басқарушысы', suit: '#18181f', tie: '#d4af37', hat: null });
-[[-460, -40], [-460, 160], [460, -240], [460, -40]].forEach(([x, y], i) => addB(x, y, 132, 96, 'villa', 'ВИЛЛА #' + (i + 2), true, 450000, 32000, { role: 'broker', name: 'Брокер', suit: '#141720', tie: '#d4af37', hat: null }));
-// 5 азық-түлік дүкені
-[[-220, 40], [-60, 40], [100, 40], [260, 40], [460, 160]].forEach(([x, y], i) => addB(x, y, 108, 82, 'shop', 'ДҮКЕН #' + (i + 1), true, 60000, 7000, { role: 'shop', name: 'Сатушы #' + (i + 1), suit: '#1c3b2f', tie: '#f5f1e6', hat: null }));
-// 2 ірі супермаркет
-addB(-180, 230, 144, 92, 'super', 'СУПЕРМАРКЕТ #1', true, 160000, 16000, { role: 'shop', name: 'Бас сатушы #1', suit: '#1b3552', tie: '#ffd966', hat: null });
-addB(180, 230, 144, 92, 'super', 'СУПЕРМАРКЕТ #2', true, 160000, 16000, { role: 'shop', name: 'Бас сатушы #2', suit: '#1b3552', tie: '#ffd966', hat: null }));
-// 5 зауыт (1 мұнай, 2 құрылыс, 2 алтын)
-addB(-680, -240, 140, 96, 'factory', 'МҰНАЙ ЗАУЫТЫ', true, 380000, 40000, { role: 'factory', name: 'Мұнайшы', suit: '#11294a', tie: '#ff8c1a', hat: '#d92b2b' });
-addB(-680, -40, 140, 96, 'factory', 'ҚҰРЫЛЫС ЗАУЫТЫ #1', true, 220000, 22000, { role: 'factory', name: 'Құрылысшы #1', suit: '#3a3f47', tie: '#ffd43b', hat: '#ffd43b' });
-Используйте код с осторожностью.
-addB(-680, 160, 140, 96, 'factory', 'ҚҰРЫЛЫС ЗАУЫТЫ #2', true, 220000, 22000, { role: 'factory', name: 'Құрылысшы #2', suit: '#3a3f47', tie: '#ffd43b', hat: '#ffd43b' });
-addB(680, -140, 140, 96, 'factory', 'АЛТЫН ЗАУЫТЫ #1', true, 520000, 55000, { role: 'factory', name: 'Кенші #1', suit: '#1d3b2a', tie: '#d4af37', hat: '#f5f5f5' });
-addB(680, 80, 140, 96, 'factory', 'АЛТЫН ЗАУЫТЫ #2', true, 520000, 55000, { role: 'factory', name: 'Кенші #2', suit: '#1d3b2a', tie: '#d4af37', hat: '#f5f5f5' });
-// Түнгі клуб
-addB(460, 360, 138, 94, 'club', 'DUBAI NIGHT CLUB', false, 280000, 28000, { role: 'club', name: 'Бармен', suit: '#26142e', tie: '#ff66c4', hat: null });
-const S = {
-started: false, name: 'Дон', suit: '#0b0c12', hp: 100, cash: 250000,
-vip: false, goldSkin: false, ci: 0, wi: 0, inCar: false, walk: 0,
-x: 0, y: -120, a: 0, cx: 70, cy: -120, ca: 0, cs: 0,
-guards: [], beams: [], rivals: [
-{ id: 'r1', name: 'Синдикат', x: 320, y: -120, a: Math.PI, hp: 100, cash: 45000, weps:, ally: false, cd: 0 },
-{ id: 'r2', name: 'Одақтас', x: -320, y: -120, a: 0, hp: 100, cash: 30000, weps:, ally: true, cd: 0 }
-]
-};
-function wallRects(b) {
-const t = 8, dw = 38, x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, y0 = b.y - b.h / 2, y1 = b.y + b.h / 2;
-const r = [
-{ x: x0, y: y0, w: b.w, h: t },
-{ x: x0, y: y0, w: t, h: b.h },
-{ x: x1 - t, y: y0, w: t, h: b.h },
-{ x: x0, y: y1 - t, w: (b.w - dw) / 2, h: t },
-{ x: b.x + dw / 2, y: y1 - t, w: (b.w - dw) / 2, h: t }
+const B=[
+  {t:"Вилла",x:160,y:130,w:360,h:230,dx:310,dy:360,dw:60,f:"#3a2f24"},
+  {t:"Қонақ үй",x:760,y:130,w:440,h:230,dx:950,dy:360,dw:60,f:"#2a2e3a"},
+  {t:"Үй №1",x:1440,y:140,w:320,h:220,dx:1570,dy:360,dw:60,f:"#3b312b"},
+  {t:"Штаб",x:200,y:760,w:380,h:240,dx:360,dy:760,dw:60,top:1,f:"#242833"},
+  {t:"Үй №2",x:1380,y:760,w:360,h:240,dx:1530,dy:760,dw:60,top:1,f:"#332c36"}
 ];
-if (b.open < 0.7) r.push({ x: b.x - dw / 2, y: y1 - t, w: dw, h: t });
-return r;
-}
-function collide(nx, ny, pad) {
-for (const b of B) {
-if (Math.abs(nx - b.x) > b.w + 30 || Math.abs(ny - b.y) > b.h + 30) continue;
-for (const r of wallRects(b)) {
-if (nx + pad > r.x && nx - pad < r.x + r.w && ny + pad > r.y && ny - pad < r.y + r.h) return true;
-}
-}
-return false;
-}
-function rayBlocked(x1, y1, x2, y2) {
-const steps = Math.max(8, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
-for (let i = 1; i <= steps; i++) {
-const t = i / steps, px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
-if (collide(px, py, 1)) return { x: px, y: py, hit: true };
-}
-return { x: x2, y: y2, hit: false };
-}
-const insideOf = (x, y) => B.find(b => Math.abs(x - b.x) < b.w / 2 - 4 && Math.abs(y - b.y) < b.h / 2 - 4) || null;
-const isSafe = (x, y) => { const b = insideOf(x, y); return !!(b && b.safe); };
-function lootTarget(t) {
-let gain = t.cash || 20000;
-(t.weps || []).forEach(wi => {
-if (WEPS[wi].own) gain += Math.round(WEPS[wi].p * 0.5);
-else WEPS[wi].own = true;
+
+const S={run:false,mode:"solo",name:"Дон Арман",inB:null,WW:2000,WH:1200,k:{},mx:0,my:0,md:false,bul:[],sp:[]};
+const P={x:340,y:450,r:15,a:0,wi:0,ls:0,wp:0,car:false};
+const F={x:400,y:450,r:15,a:0,wi:2,ls:0,wp:0};
+const AI=[
+  {x:900,y:470,r:15,a:0,wi:2,wp:0,tx:1150,ty:560,n:"Серік 1"},
+  {x:1080,y:560,r:15,a:0,wi:0,wp:0,tx:820,ty:620,n:"Серік 2"}
+];
+const CAR={x:640,y:540,w:90,h:44,a:0,v:0};
+
+const pw=document.getElementById("pw"),wb=document.getElementById("wbar");
+W.forEach((w,i)=>{
+  const a=document.createElement("button");a.type="button";a.textContent=w.n;if(!i)a.className="on";a.onclick=()=>setW(i);pw.appendChild(a);
+  const b=document.createElement("button");b.type="button";b.textContent=(i+1)+"."+w.n;if(!i)b.className="on";b.onclick=()=>setW(i);wb.appendChild(b);
 });
-S.cash += gain;
-t.hp = 100;
-t.x = (Math.random() > 0.5 ? 1 : -1) * (300 + Math.random() * 120);
-t.y = -120;
-hud();
-}
-function fire() {
-if (!S.started || S.inCar || isSafe(S.x, S.y)) return;
-const w = WEPS[S.wi], dx = Math.cos(S.a), dy = Math.sin(S.a);
-const stop = rayBlocked(S.x, S.y, S.x + dx * w.r, S.y + dy * w.r);
-S.beams.push({ x1: S.x, y1: S.y, x2: stop.x, y2: stop.y, c: S.goldSkin ? '#ffe066' : '#d4af37', t: 0.12 });
-const maxD = Math.hypot(stop.x - S.x, stop.y - S.y);
-for (const r of S.rivals) {
-if (r.ally || isSafe(r.x, r.y)) continue;
-const rx = r.x - S.x, ry = r.y - S.y, pr = rx * dx + ry * dy;
-if (pr > 0 && pr <= maxD && Math.abs(rx * -dy + ry * dx) < 20) {
-r.hp -= w.d;
-S.guards.forEach(g => g.aggro = r);
-if (r.hp <= 0) lootTarget(r);
-break;
-}
-}
-}
-function openDlg(b) {
-const n = b.npc;
-$('dTitle').textContent = n.name + ' — ' + b.label;
-const body = $('dBody');
-body.innerHTML = '';
-const addRow = (txt, btnTxt, fn) => {
-const r = document.createElement('div');
-r.className = 'row';
-r.innerHTML = '' + txt + '';
-if (btnTxt) { const bt = document.createElement('button'); bt.textContent = btnTxt; bt.onclick = fn; r.appendChild(bt); }
-body.appendChild(r);
+function setW(i){P.wi=i;[...pw.children].forEach((e,j)=>e.classList.toggle("on",i===j));[...wb.children].forEach((e,j)=>e.classList.toggle("on",i===j))}
+function setM(m){S.mode=m;document.querySelectorAll("[data-m]").forEach(e=>e.classList.toggle("on",e.dataset.m===m))}
+document.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>setM(e.dataset.m));
+
+document.getElementById("go").onclick=()=>{
+  S.name=document.getElementById("nm").value.trim()||"Дон Арман";
+  S.run=true;
+  document.getElementById("prof").style.display="none";
+  document.getElementById("hud").style.display="flex";
+  wb.style.display="flex";
+  document.getElementById("mob").classList.add("show");
 };
-if (n.role === 'shop') {
-addRow('Азық-түлік (100 HP қалпына келтіру)', '$1,500', () => {
-if (S.cash >= 1500) { S.cash -= 1500; S.hp = 100; hud(); }
-});
-} else if (n.role === 'gun') {
-WEPS.forEach((w, i) => addRow(w.n + ' — ' + w.desc, w.own ? (S.wi === i ? 'ҚОЛДА' : 'АЛУ') : '$' + w.p.toLocaleString(), () => {
-if (!w.own) { if (S.cash < w.p) return; S.cash -= w.p; w.own = true; }
-S.wi = i; hud(); openDlg(b);
-}));
-} else if (n.role === 'broker') {
-B.filter(x => (x.kind === 'villa' || x.kind === 'apt') && !x.own).forEach(x => {
-addRow(x.label + ' (+$' + x.inc.toLocaleString() + ')', '$' + x.price.toLocaleString(), () => {
-if (S.cash >= x.price) { S.cash -= x.price; x.own = true; hud(); openDlg(b); }
-});
-});
-} else if (n.role === 'hotel') {
-addRow('VIP бөлмеде демалу (100 HP)', '$3,000', () => {
-if (S.cash >= 3000) { S.cash -= 3000; S.hp = 100; hud(); }
-});
-}
-if (b.price > 0 && !b.own && n.role !== 'broker') {
-addRow('Нысанды сатып алу (+$' + b.inc.toLocaleString() + ')', '$' + b.price.toLocaleString(), () => {
-if (S.cash >= b.price) { S.cash -= b.price; b.own = true; hud(); openDlg(b); }
-});
-}
-addRow('Сәлемдесу', 'СӨЙЛЕСУ', () => {
-addRow(n.name + ': «Қош келдіңіз, ' + S.name + '! Бәрі бақылауда.»', null);
-});
-$('mDlg').style.display = 'block';
-}
-function useAction() {
-if (S.inCar) {
-S.inCar = false; S.cs = 0;
-S.x = S.cx + Math.cos(S.ca + Math.PI / 2) * 32;
-S.y = S.cy + Math.sin(S.ca + Math.PI / 2) * 32;
-hud(); return;
-}
-const nearNpc = B.find(b => Math.hypot(S.x - b.x, S.y - b.y) < 58);
-if (nearNpc) { openDlg(nearNpc); return; }
-if (Math.hypot(S.x - S.cx, S.y - S.cy) < 75) { S.inCar = true; hud(); }
-}
-function renderShop() {
-const cl = $('carList'), il = $('iapList');
-cl.innerHTML = ''; il.innerHTML = '';
-CARS.forEach((c, i) => {
-const r = document.createElement('div'), bt = document.createElement('button');
-r.className = 'row'; r.innerHTML = '' + c.n + '';
-bt.textContent = c.own ? (S.ci === i ? 'ТАҢДАЛДЫ' : 'МІНУ') : '$' + c.p.toLocaleString();
-bt.onclick = () => {
-if (!c.own) { if (S.cash < c.p) return; S.cash -= c.p; c.own = true; }
-S.ci = i; S.cx = S.x + 54; S.cy = S.y; hud(); renderShop();
+document.getElementById("reprof").onclick=()=>{document.getElementById("prof").style.display="flex"};
+
+onkeydown=e=>{
+  S.k[e.code]=true;
+  if(e.code.startsWith("Digit")){const i=+e.code[5]-1;if(W[i])setW(i)}
+  if(e.code==="KeyE"&&S.run)act();
 };
-r.appendChild(bt); cl.appendChild(r);
+onkeyup=e=>S.k[e.code]=false;
+c.onmousemove=e=>{S.mx=e.clientX;S.my=e.clientY};
+c.onmousedown=()=>S.md=true;
+onmouseup=()=>S.md=false;
+document.querySelectorAll("[data-k]").forEach(b=>{
+  b.ontouchstart=e=>{e.preventDefault();S.k[b.dataset.k]=true};
+  b.ontouchend=()=>S.k[b.dataset.k]=false;
 });
-IAP.forEach(p => {
-const r = document.createElement('div'), bt = document.createElement('button');
-r.className = 'row'; r.innerHTML = '' + p.n + ' — ' + p.desc + '';
-bt.textContent = p.price;
-bt.onclick = () => {
-if (p.id === 'vip') S.vip = true;
-if (p.id === 'gold') S.goldSkin = true;
-if (p.id === 'pack') S.cash += 250000;
-hud();
-};
-r.appendChild(bt); il.appendChild(r);
+document.getElementById("mfire").ontouchstart=e=>{e.preventDefault();S.md=true};
+document.getElementById("mfire").ontouchend=()=>S.md=false;
+document.getElementById("mact").ontouchstart=e=>{e.preventDefault();act()};
+
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rrect(x,y,w,h,r){
+  if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return}
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function hitRect(e,r,b){
+  const cx=cl(e.x,b.x,b.x+b.w),cy=cl(e.y,b.y,b.y+b.h);
+  const dx=e.x-cx,dy=e.y-cy,d2=dx*dx+dy*dy;
+  if(d2<r*r){
+    const d=Math.sqrt(d2)||.001;
+    if(!d2)e.y=b.y-r;else{e.x+=dx/d*(r-d);e.y+=dy/d*(r-d)}
+    return true;
+  }
+  return false;
+}
+function bounds(e,r){
+  if(S.inB){
+    const L=c.width/2-290,R=c.width/2+290,T=c.height/2-180,D=c.height/2+180;
+    e.x=cl(e.x,L+r,R-r);e.y=cl(e.y,T+r,D-r);return;
+  }
+  e.x=cl(e.x,30+r,S.WW-30-r);e.y=cl(e.y,30+r,S.WH-30-r);
+  B.forEach(b=>hitRect(e,r,b));
+}
+const nearDoor=b=>Math.hypot(P.x-(b.dx+b.dw/2),P.y-b.dy)<56;
+function act(){
+  if(S.inB){const b=S.inB;S.inB=null;P.x=b.dx+b.dw/2;P.y=b.top?b.dy-30:b.dy+30;return}
+  if(P.car){P.car=false;P.x=CAR.x-Math.sin(CAR.a)*42;P.y=CAR.y+Math.cos(CAR.a)*42;bounds(P,P.r);return}
+  const b=B.find(nearDoor);
+  if(b){S.inB=b;P.x=c.width/2;P.y=c.height/2+90;return}
+  if(Math.hypot(P.x-CAR.x,P.y-CAR.y)<72)P.car=true;
+}
+function shoot(u){
+  const now=performance.now(),w=W[u.wi];
+  if(now-(u.ls||0)<w.r)return;u.ls=now;
+  const mx=u.x+Math.cos(u.a)*(15+w.l),my=u.y+Math.sin(u.a)*(15+w.l);
+  for(let i=0;i<w.p;i++){
+    const a=u.a+(Math.random()-.5)*w.sp;
+    S.bul.push({x:mx,y:my,vx:Math.cos(a)*w.s,vy:Math.sin(a)*w.s,t:1.2,rk:u.wi===5});
+  }
+  S.sp.push({x:mx,y:my,vx:Math.cos(u.a)*90,vy:Math.sin(u.a)*90,t:8});
+}
+const cam=()=>S.inB?{x:0,y:0}:{x:cl(P.x-c.width/2,0,Math.max(0,S.WW-c.width)),y:cl(P.y-c.height/2,0,Math.max(0,S.WH-c.height))};
+
+function upd(dt){
+  if(!S.run)return;
+  if(P.car&&!S.inB){
+    CAR.v+=((S.k.KeyW?1:0)-(S.k.KeyS?1:0))*450*dt;
+    CAR.v*=Math.pow(.25,dt);CAR.v=cl(CAR.v,-180,410);
+    if(Math.abs(CAR.v)>8)CAR.a+=((S.k.KeyD?1:0)-(S.k.KeyA?1:0))*2.5*dt*(CAR.v>0?1:-1);
+    CAR.x=cl(CAR.x+Math.cos(CAR.a)*CAR.v*dt,60,S.WW-60);
+    CAR.y=cl(CAR.y+Math.sin(CAR.a)*CAR.v*dt,60,S.WH-60);
+    B.forEach(b=>{if(hitRect(CAR,33,b))CAR.v*=-.25});
+    P.x=CAR.x;P.y=CAR.y;P.a=CAR.a;
+  }else{
+    const x=(S.k.KeyD?1:0)-(S.k.KeyA?1:0),y=(S.k.KeyS?1:0)-(S.k.KeyW?1:0),l=Math.hypot(x,y);
+    if(l){P.x+=x/l*230*dt;P.y+=y/l*230*dt;P.wp+=dt*11}
+    bounds(P,P.r);
+    const cm=cam();P.a=Math.atan2(S.my+cm.y-P.y,S.mx+cm.x-P.x);
+    if(S.md)shoot(P);
+  }
+  if(S.mode==="friend"&&!S.inB){
+    const x=(S.k.ArrowRight?1:0)-(S.k.ArrowLeft?1:0),y=(S.k.ArrowDown?1:0)-(S.k.ArrowUp?1:0),l=Math.hypot(x,y);
+    if(l){F.x+=x/l*220*dt;F.y+=y/l*220*dt;F.a=Math.atan2(y,x);F.wp+=dt*11}
+    bounds(F,F.r);if(S.k.Space)shoot(F);
+  }
+  if(S.mode==="online"&&!S.inB){
+    AI.forEach(a=>{
+      const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+      if(d<20){a.tx=480+Math.random()*1000;a.ty=430+Math.random()*280}
+      else{a.x+=dx/d*150*dt;a.y+=dy/d*150*dt;a.a=Math.atan2(dy,dx);a.wp+=dt*8}
+      bounds(a,a.r);
+    });
+  }
+  for(let i=S.bul.length-1;i>=0;i--){
+    const b=S.bul[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;
+    const h=S.inB
+      ?(b.x<c.width/2-290||b.x>c.width/2+290||b.y<c.height/2-180||b.y>c.height/2+180)
+      :B.some(g=>b.x>=g.x&&b.x<=g.x+g.w&&b.y>=g.y&&b.y<=g.y+g.h);
+    if(h||b.t<=0){
+      if(h)for(let j=0;j<6;j++)S.sp.push({x:b.x,y:b.y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,t:12});
+      S.bul.splice(i,1);
+    }
+  }
+  for(let i=S.sp.length-1;i>=0;i--){const s=S.sp[i];s.x+=s.vx*dt;s.y+=s.vy*dt;if(--s.t<=0)S.sp.splice(i,1)}
+  document.getElementById("info").textContent=${S.name} • ${S.inB?S.inB.t:"Қала"} • ${P.car?"Көлік":"Жаяу"};
+const tp=document.getElementById("tip"),db=B.find(nearDoor);
+const msg=S.inB?"[E] Шығу":P.car?"[E] Түсу":db?[E] Кіру: ${db.t}:Math.hypot(P.x-CAR.x,P.y-CAR.y)<72?"[E] Көлікке отыру":"";
+tp.style.display=msg?"block":"none";tp.textContent=msg;
+}
+function human(x,y,a,suit,tie,wi,wp,lbl){
+const w=W[wi],sw=Math.sin(wp)4;ctx.save();ctx.translate(x,y);
+ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.ellipse(3,5,16,12,0,0,Math.PI2);ctx.fill();
+ctx.save();ctx.rotate(a);
+ctx.fillStyle="#09090b";ctx.beginPath();ctx.ellipse(sw,-6,5,3,0,0,Math.PI2);ctx.ellipse(-sw,6,5,3,0,0,Math.PI2);ctx.fill();
+ctx.fillStyle=suit;ctx.strokeStyle="#d4af37";ctx.lineWidth=1.2;
+ctx.beginPath();rrect(-8,-13,16,26,7);ctx.fill();ctx.stroke();
+ctx.fillStyle="#f2f2f0";ctx.beginPath();ctx.moveTo(4,-4);ctx.lineTo(8,0);ctx.lineTo(4,4);ctx.fill();
+ctx.fillStyle=tie;ctx.beginPath();ctx.moveTo(5,-1.5);ctx.lineTo(10,0);ctx.lineTo(5,1.5);ctx.fill();
+ctx.fillStyle=w.col;ctx.fillRect(10,2-w.w/2,w.l,w.w);
+ctx.fillStyle="#e2b692";ctx.beginPath();ctx.arc(1,0,7,0,Math.PI2);ctx.fill();
+ctx.fillStyle="#101015";ctx.beginPath();ctx.ellipse(0,0,10,8.8,0,0,Math.PI2);ctx.fill();
+ctx.strokeStyle="#d4af37";ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,0,6,5.3,0,0,Math.PI*2);ctx.stroke();
+ctx.restore();
+if(lbl){ctx.font="700 11px system-ui";ctx.textAlign="center";ctx.fillStyle="#f5e3b0";ctx.fillText(lbl,0,-21)}
+ctx.restore();
+}
+function draw(){
+ctx.clearRect(0,0,c.width,c.height);
+if(S.inB){
+ctx.fillStyle="#09090d";ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle=S.inB.f;ctx.strokeStyle="#d4af37";ctx.lineWidth=14;
+ctx.fillRect(c.width/2-300,c.height/2-190,600,380);
+ctx.strokeRect(c.width/2-300,c.height/2-190,600,380);
+human(P.x,P.y,P.a,"#14141a","#b81d24",P.wi,P.wp,S.name);
+return;
+}
+const cm=cam();ctx.save();ctx.translate(-cm.x,-cm.y);
+  ctx.fillStyle="#181a21";ctx.fillRect(0,0,S.WW,S.WH);
+ctx.fillStyle="#222530";ctx.fillRect(0,400,S.WW,310);ctx.fillRect(580,0,140,S.WH);ctx.fillRect(1210,0,130,S.WH);
+ctx.strokeStyle="rgba(243,207,101,.45)";ctx.lineWidth=3;ctx.setLineDash([18,14]);
+ctx.beginPath();ctx.moveTo(0,555);ctx.lineTo(S.WW,555);ctx.moveTo(650,0);ctx.lineTo(650,S.WH);ctx.stroke();ctx.setLineDash([]);
+B.forEach(b=>{
+ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(b.x+10,b.y+12,b.w,b.h);
+ctx.fillStyle="#24201b";ctx.strokeStyle="#d4af37";ctx.lineWidth=3;
+ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeRect(b.x,b.y,b.w,b.h);
+ctx.fillStyle="#f3cf65";ctx.fillRect(b.dx,b.top?b.y-4:b.y+b.h-4,b.dw,8);
+ctx.font="800 14px system-ui";ctx.textAlign="center";ctx.fillText(b.t,b.x+b.w/2,b.y+b.h/2+4);
 });
+ctx.save();ctx.translate(CAR.x,CAR.y);ctx.rotate(CAR.a);
+ctx.fillStyle="#0d0e13";ctx.strokeStyle="#d4af37";ctx.lineWidth=1.6;
+ctx.beginPath();rrect(-CAR.w/2,-CAR.h/2,CAR.w,CAR.h,10);ctx.fill();ctx.stroke();
+ctx.fillStyle="#212836";ctx.fillRect(-20,-15,40,30);ctx.restore();
+if(S.mode==="friend")human(F.x,F.y,F.a,"#1c2532","#d4af37",F.wi,F.wp,"Дос (2P)");
+if(S.mode==="online")AI.forEach(a=>human(a.x,a.y,a.a,"#1e2028","#8f1d21",a.wi,a.wp,a.n));
+if(!P.car)human(P.x,P.y,P.a,"#14141a","#b81d24",P.wi,P.wp,S.name);
+S.bul.forEach(b=>{ctx.fillStyle=b.rk?"#ff7b29":"#ffe37d";ctx.beginPath();ctx.arc(b.x,b.y,b.rk?5:2.5,0,Math.PI*2);ctx.fill()});
+S.sp.forEach(s=>{ctx.fillStyle="#ffd86b";ctx.fillRect(s.x,s.y,3,3)});
+ctx.restore();
 }
-function hud() {
-$('nmT').textContent = S.name;
-$('vipTag').textContent = S.vip ? '[VIP]' : '';
-$('hpT').textContent = Math.max(0, Math.round(S.hp));
-$('hpF').style.width = Math.max(0, S.hp) + '%';
-$('csT').textContent = S.cash.toLocaleString();
-$('crT').textContent = CARS[S.ci].n;
-$('wpT').textContent = WEPS[S.wi].n;
-$('gdT').textContent = S.guards.length;
-$('bCar').textContent = S.inCar ? 'ТҮСУ' : 'КӨЛІК';
-}
-const peer = typeof Peer !== 'undefined' ? new Peer() : null;
-if (peer) peer.on('open', id => $('myId').textContent = id.slice(0, 10));
-$('bJoin').onclick = () => { const id = $('joinId').value.trim(); if (peer && id) peer.connect(id); };
-$('bStart').onclick = () => {
-S.name = $('pName').value.trim() || 'Дон';
-S.suit = $('pSuit').value;
-S.started = true;
-$('mProf').style.display = 'none';
-hud();
-};
-$('bCar').onclick = () => {
-if (!S.inCar && Math.hypot(S.x - S.cx, S.y - S.cy) > 120) { S.cx = S.x + 52; S.cy = S.y; }
-S.inCar = !S.inCar; hud();
-};
-$('bWep').onclick = () => {
-const owned = WEPS.map((w, i) => w.own ? i : -1).filter(i => i >= 0);
-S.wi = owned[(owned.indexOf(S.wi) + 1) % owned.length]; hud();
-};
-$('bShop').onclick = () => { renderShop(); toggle('mShop'); };
-$('xShop').onclick = () => toggle('mShop');
-$('bFam').onclick = () => toggle('mFam');
-$('xFam').onclick = () => toggle('mFam');
-$('xDlg').onclick = () => $('mDlg').style.display = 'none';
-$('bUse').onclick = useAction;
-$('bUseTop').onclick = useAction;
-$('bFire').onclick = fire;
-$('bHire').onclick = () => {
-if (S.guards.length < 10 && S.cash >= 50000) {
-S.cash -= 50000;
-S.guards.push({ x: S.x - 28, y: S.y, a: 0, hp: 100, aggro: null, cd: 0 });
-hud();
-}
-};
-$('bCol').onclick = () => {
-S.cash += B.filter(b => b.own).reduce((sum, b) => sum + b.inc, 0);
-hud();
-};
-$('bSummon').onclick = () => { S.cx = S.x + 54; S.cy = S.y; S.cs = 0; };
-const K = {};
-addEventListener('keydown', e => {
-const k = e.key.toLowerCase(); K[k] = true;
-if (e.key === ' ') fire();
-if (k === 'e') useAction();
-});
-addEventListener('keyup', e => K[e.key.toLowerCase()] = false);
-document.querySelectorAll('[data-k]').forEach(b => {
-const k = b.dataset.k;
-b.addEventListener('pointerdown', 
+let lt=performance.now();
+function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;upd(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
