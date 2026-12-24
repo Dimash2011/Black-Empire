@@ -4,49 +4,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>THE LAST DON: BLACK EMPIRE</title>
-
+<title>THE LAST DON: BLACK EMPIRE 5.0</title>
 <style>
-*{box-sizing:border-box;user-select:none}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 body{margin:0;overflow:hidden;background:#101722;font-family:Arial;touch-action:none}
 canvas{display:block}
 #hud{position:fixed;inset:0;color:white;pointer-events:none}
-#info{position:absolute;top:12px;left:12px;background:#080b10dd;padding:12px;border:1px solid #a58b55;border-radius:9px;font-size:12px;line-height:1.7}
+#info{position:absolute;top:10px;left:10px;padding:10px;background:#000c;border:1px solid #a58b55;border-radius:9px;font-size:11px;line-height:1.7}
 #status{color:#9bdb9b}
-button{background:#171a20dd;color:white;border:1px solid #b69a60;border-radius:12px;font-weight:bold;touch-action:none}
+button{color:white;background:#171a20dd;border:1px solid #a58b55;border-radius:12px;font-weight:bold;touch-action:none}
 #pause{position:absolute;right:12px;top:12px;padding:12px;pointer-events:auto}
-#look{position:absolute;right:0;top:90px;width:55%;height:50%;pointer-events:auto}
-#joy{position:absolute;bottom:24px;left:22px;width:125px;height:125px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff88;pointer-events:auto}
+#look{position:absolute;right:0;top:90px;width:55%;height:48%;pointer-events:auto}
+#joy{position:absolute;left:22px;bottom:24px;width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff88;pointer-events:auto}
 #stick{position:absolute;left:34px;top:34px;width:53px;height:53px;border-radius:50%;background:#b69a60;border:2px solid white;pointer-events:none}
-#actions{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-.action{width:78px;height:49px;font-size:11px}
-#speedPanel{position:absolute;right:14px;bottom:240px;background:#000b;border:1px solid #a58b55;padding:9px 15px;border-radius:10px;text-align:center}
+#actions{position:absolute;right:13px;bottom:22px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.action{width:78px;height:48px;font-size:11px}
+#speedPanel{position:absolute;right:13px;bottom:230px;background:#000c;border:1px solid #a58b55;padding:9px 15px;border-radius:10px;text-align:center}
 #speed{font-size:27px;font-weight:bold}
-#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#05080deF;color:white;text-align:center}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#05080dee;color:white;text-align:center}
 .menuBox{width:90%;max-width:420px;padding:25px;background:#141820;border:1px solid #a58b55;border-radius:15px}
 h1{color:#c5aa72}
 .menuBox p{color:#bbb;font-size:13px;line-height:1.6}
 .menuButton{padding:14px 25px;margin:7px;background:#806b45}
 .hidden{display:none!important}
-#error{position:fixed;inset:0;z-index:30;background:#101722;color:white;padding:25px;display:none;overflow:auto}
-@media(max-width:600px){#joy{width:120px;height:120px}#stick{left:32px;top:32px}}
+#error{display:none;position:fixed;inset:0;z-index:30;background:#101722;color:white;padding:25px;overflow:auto}
+@media(max-width:600px){
+ #joy{width:120px;height:120px}
+ #stick{left:32px;top:32px}
+}
 </style>
 </head>
-
 <body>
 
 <div id="hud">
  <div id="info">
   <b>THE LAST DON</b><br>
-  BLACK EMPIRE 4.0<br>
+  BLACK EMPIRE 5.0<br>
   STATUS: <span id="status">ON FOOT</span><br>
-  LEFT: MOVEMENT<br>
-  RIGHT: CAMERA
+  LEFT: MOVEMENT / DRIVE<br>
+  RIGHT: CAMERA<br>
+  COLLISION: ON
  </div>
  <button id="pause">Ⅱ PAUSE</button>
  <div id="look"></div>
  <div id="joy"><div id="stick"></div></div>
- <div id="speedPanel"><div id="speed">0</div><small>KM/H</small></div>
+ <div id="speedPanel">
+  <div id="speed">0</div>
+  <small>KM/H</small>
+ </div>
  <div id="actions">
   <button class="action" id="enter">ENTER</button>
   <button class="action" id="run">RUN</button>
@@ -59,24 +64,22 @@ h1{color:#c5aa72}
  <div class="menuBox">
   <h1>THE LAST DON</h1>
   <h3>BLACK EMPIRE</h3>
-  <p>Explore the city. Drive your luxury car.<br>Welcome to your empire.</p>
+  <p>OPEN WORLD<br>PHYSICS SYSTEM 5.0</p>
   <button class="menuButton" id="start">START GAME</button>
   <button class="menuButton hidden" id="resume">RESUME</button>
-  <p>OPEN WORLD • MOBILE EDITION</p>
+  <p>Mobile Edition</p>
  </div>
 </div>
 
 <div id="error">
  <h2>GAME ERROR</h2>
  <p id="errorText"></p>
- <p>Check your internet connection and reload the page.</p>
 </div>
 
 <script>
 function loadThree(urls,index=0){
  if(index>=urls.length){
-  document.getElementById("error").style.display="block";
-  document.getElementById("errorText").textContent="Three.js could not load. Check internet connection.";
+  showError("Three.js could not load. Check internet connection.");
   return;
  }
  const s=document.createElement("script");
@@ -98,148 +101,262 @@ loadThree([
 
 function initGame(){
 
+// =================================
+// 1. SCENE
+// =================================
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x182331);
-scene.fog=new THREE.Fog(0x182331,60,230);
+scene.fog=new THREE.Fog(0x182331,65,250);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
+const camera=new THREE.PerspectiveCamera(
+ 70,innerWidth/innerHeight,.1,800
+);
 
-let renderer;
-try{
- renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});
-}catch(e){
- showError("WebGL is not supported or is disabled in this browser.");
- return;
-}
+const renderer=new THREE.WebGLRenderer({
+ antialias:false,
+ powerPreference:"low-power"
+});
+
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1));
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xb9d6ff,0x45403a,1.6));
+// =================================
+// 2. LIGHTING
+// =================================
 
-const sun=new THREE.DirectionalLight(0xffe2b0,1.6);
+scene.add(new THREE.HemisphereLight(0xc5d9ff,0x49413b,1.6));
+
+const sun=new THREE.DirectionalLight(0xffe3ba,1.5);
 sun.position.set(-30,60,30);
 scene.add(sun);
 
-// WORLD
+// =================================
+// 3. PHYSICS SYSTEM
+// =================================
+
+// All solid buildings are registered here.
+const obstacles=[];
+
+const WORLD_LIMIT=240;
+
+function isBlocked(x,z,r){
+ if(x-r < -WORLD_LIMIT || x+r > WORLD_LIMIT ||
+    z-r < -WORLD_LIMIT || z+r > WORLD_LIMIT){
+  return true;
+ }
+
+ for(const b of obstacles){
+  const nx=Math.max(b.minX,Math.min(x,b.maxX));
+  const nz=Math.max(b.minZ,Math.min(z,b.maxZ));
+
+  const dx=x-nx;
+  const dz=z-nz;
+
+  if(dx*dx+dz*dz < r*r) return true;
+ }
+ return false;
+}
+
+// Movement with wall sliding.
+function moveBody(obj,dx,dz,r){
+ const nx=obj.position.x+dx;
+ const nz=obj.position.z+dz;
+
+ if(!isBlocked(nx,obj.position.z,r)){
+  obj.position.x=nx;
+ }
+
+ if(!isBlocked(obj.position.x,nz,r)){
+  obj.position.z=nz;
+ }
+}
+
+// =================================
+// 4. WORLD
+// =================================
 
 const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(600,600),
- new THREE.MeshLambertMaterial({color:0x343b40})
+ new THREE.PlaneGeometry(500,500),
+ new THREE.MeshLambertMaterial({color:0x353a40})
 );
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-.12;
 scene.add(ground);
 
-function box(w,h,d,color,x,y,z){
+function box(parent,w,h,d,color,x,y,z){
  const m=new THREE.Mesh(
   new THREE.BoxGeometry(w,h,d),
   new THREE.MeshLambertMaterial({color})
  );
  m.position.set(x,y,z);
- scene.add(m);
+ parent.add(m);
  return m;
 }
 
 // Road
-box(14,.12,500,0x151719,0,0,-100);
+box(scene,14,.12,500,0x151719,0,0,-100);
 
+// Road lines
 for(let z=120;z>-350;z-=12){
- box(.15,.025,4,0xd5c9a5,0,.08,z);
+ box(scene,.15,.025,4,0xe0d8c3,0,.08,z);
 }
 
-// Buildings
-for(let i=0;i<34;i++){
- const z=110-i*12;
- for(const side of [-1,1]){
-  const h=12+Math.random()*24;
-  const w=8+Math.random()*4;
-  const d=8;
-  const x=side*(13+w/2);
+// Sidewalks
+box(scene,5,.2,500,0x62666b,-10,0,-100);
+box(scene,5,.2,500,0x62666b,10,0,-100);
 
-  box(w,h,d,
-   [0x333d4b,0x45434a,0x30343b][i%3],
-   x,h/2,z
-  );
+// =================================
+// 5. BUILDINGS + COLLISION
+// =================================
 
-  for(let yy=3;yy<h-1;yy+=3){
-   for(let xx=-w/2+1;xx<w/2-0.5;xx+=2){
-    box(.85,1.2,.06,0x9db9ca,x+xx,yy,z+d/2+.05);
-   }
+function createBuilding(x,z,w,h,d,color){
+
+ const group=new THREE.Group();
+
+ box(group,w,h,d,color,0,h/2,0);
+
+ const windowMaterial=new THREE.MeshBasicMaterial({
+  color:0xa9d9e8
+ });
+
+ for(let y=2;y<h-1;y+=3){
+  for(let xx=-w/2+1;xx<w/2-.5;xx+=2){
+   const win=new THREE.Mesh(
+    new THREE.BoxGeometry(.8,1.2,.07),
+    windowMaterial
+   );
+   win.position.set(xx,y,d/2+.04);
+   group.add(win);
   }
  }
+
+ group.position.set(x,0,z);
+ scene.add(group);
+
+ // Building collision box
+ obstacles.push({
+  minX:x-w/2,
+  maxX:x+w/2,
+  minZ:z-d/2,
+  maxZ:z+d/2
+ });
 }
 
-// Street lights
-for(let z=100;z>-300;z-=18){
+for(let i=0;i<35;i++){
+ const z=110-i*12;
+
  for(const side of [-1,1]){
-  box(.18,5,.18,0x25282b,side*8,2.5,z);
-  box(1,.12,.3,0xb7a477,side*8,5,z);
+  const w=10;
+  const d=9;
+  const h=13+Math.random()*22;
+  const x=side*17;
+
+  createBuilding(
+   x,z,w,h,d,
+   [0x343e4c,0x45434a,0x303943][i%3]
+  );
  }
 }
 
-// PLAYER
+// =================================
+// 6. STREET LIGHTS
+// =================================
+
+for(let z=100;z>-300;z-=18){
+ for(const side of [-1,1]){
+  const poleX=side*9;
+
+  box(scene,.18,5,.18,0x25282b,poleX,2.5,z);
+  box(scene,1,.12,.3,0xc6ae79,poleX,5,z);
+
+  obstacles.push({
+   minX:poleX-.35,
+   maxX:poleX+.35,
+   minZ:z-.35,
+   maxZ:z+.35
+  });
+ }
+}
+
+// =================================
+// 7. PLAYER
+// =================================
 
 const player=new THREE.Group();
 
-const dark=new THREE.MeshStandardMaterial({color:0x151515});
+const suit=new THREE.MeshStandardMaterial({color:0x111318});
 const skin=new THREE.MeshStandardMaterial({color:0xb88c70});
 
 function part(parent,w,h,d,material,x,y,z){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
+ );
  m.position.set(x,y,z);
  parent.add(m);
  return m;
 }
 
-part(player,.85,1.2,.48,dark,0,1.25,0);
+part(player,.85,1.2,.48,suit,0,1.25,0);
 
-const head=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),skin);
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.29,14,12),skin
+);
 head.position.y=2.05;
 player.add(head);
 
 const legs=[];
+
 for(const x of [-.23,.23]){
- const leg=part(player,.25,.75,.3,dark,x,.38,0);
+ const leg=part(player,.25,.75,.3,suit,x,.38,0);
  legs.push(leg);
 }
 
 scene.add(player);
 player.position.set(0,0,7);
 
-// MAYBACH STYLE CAR
+// =================================
+// 8. LUXURY CAR
+// =================================
 
 const car=new THREE.Group();
 
 const paint=new THREE.MeshStandardMaterial({
- color:0x080a0d,metalness:.85,roughness:.19
+ color:0x080a0d,
+ metalness:.85,
+ roughness:.19
 });
+
 const glass=new THREE.MeshStandardMaterial({
- color:0x18242d,metalness:.5,roughness:.15
+ color:0x18242d,
+ metalness:.5,
+ roughness:.15
 });
+
 const chrome=new THREE.MeshStandardMaterial({
- color:0xaaaaaa,metalness:.9,roughness:.2
+ color:0xaaaaaa,
+ metalness:.9,
+ roughness:.2
 });
 
 part(car,2.35,.65,5,paint,0,.85,0);
 part(car,1.95,.8,2.5,glass,0,1.55,-.3);
 part(car,2.15,.08,2.9,paint,0,1.99,-.3);
 
-// Front grille
 part(car,.9,.4,.07,chrome,0,.85,-2.52);
 
-// Lights
 const lamp=new THREE.MeshBasicMaterial({color:0xe8e8df});
 part(car,.75,.15,.08,lamp,-.65,1.1,-2.55);
 part(car,.75,.15,.08,lamp,.65,1.1,-2.55);
 
-// Wheels
 const wheels=[];
+
 for(const x of [-1.2,1.2]){
  for(const z of [-1.65,1.65]){
   const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.43,.43,.28,20),
-   new THREE.MeshStandardMaterial({color:0x090909,roughness:.8})
+   new THREE.CylinderGeometry(.43,.43,.28,16),
+   new THREE.MeshStandardMaterial({color:0x080808})
   );
   wheel.rotation.z=Math.PI/2;
   wheel.position.set(x,.48,z);
@@ -251,27 +368,47 @@ for(const x of [-1.2,1.2]){
 car.position.set(4,0,7);
 scene.add(car);
 
-// STATE
+// =================================
+// 9. GAME STATE
+// =================================
 
-let started=false,paused=true,inCar=false;
-let yaw=0,pitch=.2;
-let speed=0,jumping=false,vertical=0,walk=0;
+let started=false;
+let paused=true;
+let inCar=false;
 
-const input={x:0,y:0,run:false,brake:false};
+let yaw=0;
+let pitch=.2;
+let speed=0;
+let jumping=false;
+let verticalSpeed=0;
+let walkTime=0;
 
-// JOYSTICK
+const input={
+ x:0,y:0,run:false,brake:false
+};
+
+// =================================
+// 10. JOYSTICK
+// =================================
 
 const joy=document.getElementById("joy");
 const stick=document.getElementById("stick");
+
 let joyId=null;
 
-function moveJoy(e){
+function updateJoy(e){
  const r=joy.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
+
  const max=r.width*.34;
  const len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max;}
+
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
+
  input.x=dx/max;
  input.y=dy/max;
  stick.style.transform=`translate(${dx}px,${dy}px)`;
@@ -282,110 +419,160 @@ joy.addEventListener("pointerdown",e=>{
  e.preventDefault();
  joyId=e.pointerId;
  joy.setPointerCapture(e.pointerId);
- moveJoy(e);
-});
-joy.addEventListener("pointermove",e=>{
- if(e.pointerId===joyId)moveJoy(e);
+ updateJoy(e);
 });
 
-function stopJoy(e){
+joy.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyId)updateJoy(e);
+});
+
+function releaseJoy(e){
  if(e.pointerId!==joyId)return;
- joyId=null;input.x=0;input.y=0;
+ joyId=null;
+ input.x=0;
+ input.y=0;
  stick.style.transform="translate(0,0)";
 }
-joy.addEventListener("pointerup",stopJoy);
-joy.addEventListener("pointercancel",stopJoy);
 
-// CAMERA TOUCH
+joy.addEventListener("pointerup",releaseJoy);
+joy.addEventListener("pointercancel",releaseJoy);
+
+// =================================
+// 11. CAMERA TOUCH
+// =================================
 
 const look=document.getElementById("look");
-let lookId=null,lx=0,ly=0;
+
+let lookId=null;
+let lastX=0;
+let lastY=0;
 
 look.addEventListener("pointerdown",e=>{
  if(lookId!==null)return;
  lookId=e.pointerId;
  look.setPointerCapture(e.pointerId);
- lx=e.clientX;ly=e.clientY;
+ lastX=e.clientX;
+ lastY=e.clientY;
 });
+
 look.addEventListener("pointermove",e=>{
  if(e.pointerId!==lookId)return;
- yaw-=(e.clientX-lx)*.006;
- pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.004,-.2,.8);
- lx=e.clientX;ly=e.clientY;
-});
-function stopLook(e){if(e.pointerId===lookId)lookId=null;}
-look.addEventListener("pointerup",stopLook);
-look.addEventListener("pointercancel",stopLook);
 
-// BUTTONS
+ yaw-=(e.clientX-lastX)*.006;
+ pitch=THREE.MathUtils.clamp(
+  pitch-(e.clientY-lastY)*.004,-.2,.8
+ );
+
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+
+function releaseLook(e){
+ if(e.pointerId===lookId)lookId=null;
+}
+
+look.addEventListener("pointerup",releaseLook);
+look.addEventListener("pointercancel",releaseLook);
+
+// =================================
+// 12. BUTTONS
+// =================================
 
 function hold(id,down,up){
  const el=document.getElementById(id);
+
  el.addEventListener("pointerdown",e=>{
-  e.preventDefault();down();
+  e.preventDefault();
+  down();
   el.setPointerCapture(e.pointerId);
  });
- ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
-  el.addEventListener(ev,up)
- );
+
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+  el.addEventListener(ev,up);
+ });
 }
 
 hold("run",()=>input.run=true,()=>input.run=false);
 hold("brake",()=>input.brake=true,()=>input.brake=false);
 
-document.getElementById("jump").onclick=()=>{
- if(started&&!paused&&!inCar&&!jumping){
-  jumping=true;vertical=.18;
- }
-};
-
-// KEYBOARD
+// =================================
+// 13. KEYBOARD
+// =================================
 
 const keys={};
+
 document.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==="e")toggleCar();
+
+ if(e.key.toLowerCase()==="e"&&!e.repeat)toggleCar();
+
  if(e.code==="Space"&&!e.repeat){
   e.preventDefault();
-  if(started&&!paused&&!inCar&&!jumping){
-   jumping=true;vertical=.18;
-  }
+  jump();
  }
 });
-document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-// ENTER / EXIT CAR
+document.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+function jump(){
+ if(started&&!paused&&!inCar&&!jumping){
+  jumping=true;
+  verticalSpeed=.18;
+ }
+}
+
+document.getElementById("jump").onclick=jump;
+
+// =================================
+// 14. CAR ENTER / EXIT
+// =================================
 
 function toggleCar(){
  if(!started||paused)return;
 
- if(!inCar&&player.position.distanceTo(car.position)<5){
-  inCar=true;
-  player.visible=false;
-  document.getElementById("run").classList.add("hidden");
-  document.getElementById("jump").classList.add("hidden");
-  document.getElementById("brake").classList.remove("hidden");
- }else if(inCar){
-  inCar=false;
-  player.visible=true;
-  player.position.copy(car.position);
-  player.position.x+=3;
-  player.position.y=0;
-  document.getElementById("run").classList.remove("hidden");
-  document.getElementById("jump").classList.remove("hidden");
-  document.getElementById("brake").classList.add("hidden");
+ if(!inCar){
+  if(player.position.distanceTo(car.position)<5){
+   inCar=true;
+   player.visible=false;
+   document.getElementById("run").classList.add("hidden");
+   document.getElementById("jump").classList.add("hidden");
+   document.getElementById("brake").classList.remove("hidden");
+  }
+ }else{
+  const exitX=car.position.x+Math.cos(car.rotation.y)*3;
+  const exitZ=car.position.z+Math.sin(car.rotation.y)*3;
+
+  if(!isBlocked(exitX,exitZ,.5)){
+   inCar=false;
+   player.visible=true;
+   player.position.set(exitX,0,exitZ);
+
+   document.getElementById("run").classList.remove("hidden");
+   document.getElementById("jump").classList.remove("hidden");
+   document.getElementById("brake").classList.add("hidden");
+  }
  }
 
- document.getElementById("status").textContent=inCar?"DRIVING":"ON FOOT";
- document.getElementById("enter").textContent=inCar?"EXIT":"ENTER";
+ document.getElementById("status").textContent=
+  inCar?"DRIVING":"ON FOOT";
+
+ document.getElementById("enter").textContent=
+  inCar?"EXIT":"ENTER";
 }
 
 document.getElementById("enter").onclick=toggleCar;
 
-// PLAYER MOVEMENT
+// =================================
+// 15. PLAYER PHYSICS
+// =================================
 
-function updatePlayer(){
- let x=input.x,y=input.y;
+function updatePlayer(dt){
+
+ let x=input.x;
+ let y=input.y;
+
  if(keys.a)x--;
  if(keys.d)x++;
  if(keys.w)y--;
@@ -394,63 +581,95 @@ function updatePlayer(){
  const len=Math.hypot(x,y);
  if(len>1){x/=len;y/=len;}
 
- const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
- const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ const fx=-Math.sin(yaw);
+ const fz=-Math.cos(yaw);
+ const rx=Math.cos(yaw);
+ const rz=-Math.sin(yaw);
 
  const mx=rx*x-fx*y;
  const mz=rz*x-fz*y;
 
  if(Math.hypot(mx,mz)>.05){
-  const v=input.run||keys.shiftKey?.17:.09;
-  player.position.x+=mx*v;
-  player.position.z+=mz*v;
+
+  const running=input.run||keys.shift;
+  const velocity=(running?.17:.09)*dt*60;
+
+  moveBody(player,mx*velocity,mz*velocity,.5);
+
   player.rotation.y=Math.atan2(mx,-mz);
-  walk+=.2;
-  legs[0].rotation.x=Math.sin(walk)*.5;
-  legs[1].rotation.x=-Math.sin(walk)*.5;
+
+  walkTime+=dt*10;
+  legs[0].rotation.x=Math.sin(walkTime)*.5;
+  legs[1].rotation.x=-Math.sin(walkTime)*.5;
+
  }else{
   legs.forEach(l=>l.rotation.x=0);
  }
 
+ // Gravity and jumping
  if(jumping){
-  player.position.y+=vertical;
-  vertical-=.008;
+  player.position.y+=verticalSpeed*dt*60;
+  verticalSpeed-=.008*dt*60;
+
   if(player.position.y<=0){
    player.position.y=0;
    jumping=false;
+   verticalSpeed=0;
   }
  }
 }
 
-// CAR MOVEMENT
+// =================================
+// 16. CAR PHYSICS
+// =================================
 
-function updateCar(){
+function updateCar(dt){
+
  const gas=input.y<-.2||keys.w;
  const brake=input.brake||input.y>.2||keys.s;
 
- if(gas)speed+=.004;
- if(brake)speed-=.008;
+ if(gas)speed+=.004*dt*60;
+ if(brake)speed-=.008*dt*60;
 
- speed*=.985;
+ // Friction
+ speed*=Math.pow(.985,dt*60);
  speed=THREE.MathUtils.clamp(speed,-.3,.65);
 
- if(Math.abs(speed)>.005){
+ if(Math.abs(speed)>.002){
+
   const direction=Math.sign(speed);
-  if(input.x<-.2||keys.a)car.rotation.y+=.025*direction;
-  if(input.x>.2||keys.d)car.rotation.y-=.025*direction;
 
-  car.position.x-=Math.sin(car.rotation.y)*speed;
-  car.position.z-=Math.cos(car.rotation.y)*speed;
+  if(input.x<-.2||keys.a)car.rotation.y+=.025*direction*dt*60;
+  if(input.x>.2||keys.d)car.rotation.y-=.025*direction*dt*60;
 
-  wheels.forEach(w=>w.rotation.x+=speed*2);
+  const dx=-Math.sin(car.rotation.y)*speed*dt*60;
+  const dz=-Math.cos(car.rotation.y)*speed*dt*60;
+
+  // Car collision uses a conservative circular boundary.
+  const oldX=car.position.x;
+  const oldZ=car.position.z;
+
+  moveBody(car,dx,dz,2.15);
+
+  if(car.position.x===oldX&&car.position.z===oldZ){
+   speed=0;
+  }
+
+  wheels.forEach(w=>{
+   w.rotation.x+=speed*dt*60*2;
+  });
  }
 
- document.getElementById("speed").textContent=Math.round(Math.abs(speed)*180);
+ document.getElementById("speed").textContent=
+  Math.round(Math.abs(speed)*180);
 }
 
-// CAMERA
+// =================================
+// 17. CAMERA
+// =================================
 
-function updateCamera(){
+function updateCamera(dt){
+
  const target=inCar?car:player;
  const distance=inCar?12:8;
  const height=inCar?3.5:4.5;
@@ -461,54 +680,75 @@ function updateCamera(){
   target.position.z+Math.cos(yaw)*distance*Math.cos(pitch)
  );
 
- camera.position.lerp(desired,.13);
- camera.lookAt(target.position.x,target.position.y+1.1,target.position.z);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.lookAt(
+  target.position.x,
+  target.position.y+1.1,
+  target.position.z
+ );
 }
 
-// MENU
+// =================================
+// 18. MENU
+// =================================
 
 const menu=document.getElementById("menu");
 
 document.getElementById("start").onclick=()=>{
- started=true;paused=false;
+ started=true;
+ paused=false;
  menu.classList.add("hidden");
 };
+
 document.getElementById("pause").onclick=()=>{
  if(!started)return;
- paused=true;menu.classList.remove("hidden");
+ paused=true;
+ menu.classList.remove("hidden");
  document.getElementById("start").classList.add("hidden");
  document.getElementById("resume").classList.remove("hidden");
 };
+
 document.getElementById("resume").onclick=()=>{
- paused=false;menu.classList.add("hidden");
+ paused=false;
+ menu.classList.add("hidden");
 };
 
-// INITIAL CAMERA
+// =================================
+// 19. MAIN LOOP
+// =================================
 
-updateCamera();
+let previous=performance.now();
 
-// LOOP
+function animate(now){
 
-function animate(){
  requestAnimationFrame(animate);
 
+ const dt=Math.min((now-previous)/1000,.05);
+ previous=now;
+
  if(started&&!paused){
-  if(inCar)updateCar();
-  else updatePlayer();
-  updateCamera();
+  if(inCar)updateCar(dt);
+  else updatePlayer(dt);
+
+  updateCamera(dt);
  }
 
  renderer.render(scene,camera);
 }
-animate();
 
-// RESIZE
+updateCamera(.016);
+requestAnimationFrame(animate);
+
+// =================================
+// 20. RESIZE
+// =================================
 
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+
 }
 </script>
 </body>
